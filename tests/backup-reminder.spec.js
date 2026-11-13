@@ -44,3 +44,16 @@ test.describe('backup reminder', () => {
     await expect(page.locator('.modal-box')).toContainText('no server and no account');
   });
 });
+
+test.describe('feedback link', () => {
+  const ISSUES = 'https://github.com/elyoni/dnd-5e-character-sheet/issues';
+  test('is reachable from the empty screen, the Help modal and the footer', async ({ page }) => {
+    await page.goto('/dnd_character_sheet.html');
+    await page.locator('.modal-backdrop button:has-text("OK")').click();
+    await expect(page.locator(`a[href="${ISSUES}"]`)).toBeVisible();
+    await page.locator('button:has-text("Load Demo Character")').click();
+    await expect(page.locator(`.credit-footer a[href="${ISSUES}"]`)).toHaveCount(1);
+    await page.locator('button:has-text("Help")').click();
+    await expect(page.locator(`.modal-box a[href="${ISSUES}"]`)).toBeVisible();
+  });
+});
