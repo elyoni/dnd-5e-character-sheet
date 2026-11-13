@@ -39,11 +39,11 @@ Picking a race in the New Character form (or changing it later) auto-applies tha
 | **Halfling** | Lightfoot, Stout, Ghostwise | Lucky (reroll natural 1s), Brave (advantage vs. Frightened), Halfling Nimbleness (move through larger creatures' spaces) |
 | **Dragonborn** | — | Draconic Ancestry (choice of damage type), Damage Resistance (matching type), Breath Weapon resource |
 | **Gnome** | Forest, Rock, Deep | Darkvision, Gnomish Cunning (advantage on INT/WIS/CHA saves vs. magic) |
-| **Half-Elf** | — | (pick race traits manually — no auto-template yet) |
+| **Half-Elf** | — | Darkvision, Fey Ancestry (advantage vs. Charmed, immune to magical sleep), Skill Versatility (two skill proficiencies of your choice — pick them in the Skills panel) |
 | **Half-Orc** | — | Darkvision, Relentless Endurance (drop to 1 HP instead of 0, once per Long Rest), Savage Attacks (extra crit damage die) |
 | **Tiefling** | Abyssal, Chthonic, Infernal Legacy | Darkvision, Otherworldly Presence (knows Thaumaturgy), Fiendish Resilience (resistance to one damage type) |
-| **Orc** | — | (pick race traits manually — no auto-template yet) |
-| **Aasimar** | — | (pick race traits manually — no auto-template yet) |
+| **Orc** | — | Adrenaline Rush (Dash as a Bonus Action for temporary HP equal to proficiency bonus; uses equal proficiency bonus, regained on a Short or Long Rest), Darkvision (120 ft), Relentless Endurance |
+| **Aasimar** | — | None — Aasimar isn't in the SRD, so the app doesn't ship its text. The Identity panel and New Character form say so; add its traits yourself under Feats & Traits |
 | **Fairy** | — | Fairy Magic (Druidcraft cantrip, later Faerie Fire/Enlarge-Reduce), Flight (fly speed always equal to walking speed, via a feat) — also sets Size to Small if still at its default |
 | **Minotaur** | — | Horns (natural weapon, 1d6 + Str piercing), Goring Rush (bonus horn attack after Dashing 20+ ft), Hammering Horns (shove after a melee hit), Labyrinthine Recall (never get lost) |
 

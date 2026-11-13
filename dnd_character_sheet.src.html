@@ -774,6 +774,8 @@ const T = {
     lockPanel:"Lock to prevent accidental changes", unlockPanel:"Unlock to allow editing",
     configTitle:"Configuration", hasSpellsLabel:"Has Spells", hasSpellsHint:"Shows/hides the Spells panel. Auto-guessed from Class, editable any time.",
     otherCustom:"Other / Custom", baseSpeedLabel:"Base Speed (ft)",
+    raceNoTemplateNote:"No automatic racial traits for this race — add its traits yourself under Feats & Traits.",
+    showGuidesLabel:"Show reference guides", showGuidesHint:"Shows/hides the \"On Your Turn\", \"If You're Attacked\" and \"How the numbers work\" panels.",
     themeLabel:"Theme", themeLeather:"Leather (default)", themeParchment:"Parchment (Light)", themeContrast:"High Contrast",
     slowDeviceLabel:"Slow device mode", slowDeviceHint:"Skips the animated 3D dice throw and just shows the rolled number — helps on older/slower devices.",
     diceModeLabel:"Dice Mode", diceMode3d:"3D Dice", diceModeSlow:"Slow Device (numbers only)", diceModeHardcore:"Hardcore (roll your own)",
@@ -990,6 +992,8 @@ const T = {
     lockPanel:"נעל כדי למנוע שינויים בטעות", unlockPanel:"פתח כדי לאפשר עריכה",
     configTitle:"הגדרות", hasSpellsLabel:"בעל קסמים", hasSpellsHint:"מציג/מסתיר את פאנל הקסמים. מוערך אוטומטית לפי המחלקה, ניתן לשינוי בכל עת.",
     otherCustom:"אחר / מותאם אישית", baseSpeedLabel:"מהירות בסיס (רגל)",
+    raceNoTemplateNote:"אין תכונות גזע אוטומטיות לגזע הזה — הוסיפו את התכונות בעצמכם תחת יכולות ותכונות.",
+    showGuidesLabel:"הצג מדריכי עזר", showGuidesHint:"מציג/מסתיר את הפאנלים \"בתור שלך\", \"אם תוקפים אותך\" ו\"איך המספרים עובדים\".",
     themeLabel:"ערכת נושא", themeLeather:"עור (ברירת מחדל)", themeParchment:"קלף (בהיר)", themeContrast:"ניגודיות גבוהה",
     slowDeviceLabel:"מצב מכשיר איטי", slowDeviceHint:"מדלג על הטלת קוביות התלת-ממד המונפשת ומציג רק את המספר שהתקבל — עוזר במכשירים ישנים/איטיים.",
     diceModeLabel:"מצב קוביות", diceMode3d:"קוביות תלת-ממד", diceModeSlow:"מכשיר איטי (מספרים בלבד)", diceModeHardcore:"הארדקור (הטל בעצמך)",
@@ -2328,6 +2332,7 @@ function newCharModalHTML(t){
           <option value="__custom__">${t.customOption}</option>
         </select>
         <input type="text" id="modalNewSubraceCustom" placeholder="${t.subrace}" style="display:none;margin-top:6px">
+        <div class="formula-note" id="modalNewRaceNote" style="display:none">${t.raceNoTemplateNote}</div>
       </div>
       <div class="modal-row" id="modalNewBgRow">
         <label>${t.bg}</label>
@@ -2450,6 +2455,7 @@ function modalRaceChanged(){
 function modalSubraceChanged(){
   const val = document.getElementById("modalNewSubrace").value;
   document.getElementById("modalNewSubraceCustom").style.display = val==='__custom__' ? "block" : "none";
+  document.getElementById("modalNewRaceNote").style.display = raceLacksTemplate(race) ? "block" : "none";
 }
 function modalClassChanged(){
   const val = document.getElementById("modalNewClass").value;
@@ -5145,6 +5151,12 @@ function applySubraceTemplate(race, subrace){
     addFeat("Superior Darkvision", "120 ft — double the range of standard Darkvision.", {stat:"darkvision", amount:120, perLevel:false});
     addFeat("Sunlight Sensitivity", "Disadvantage on attack rolls and Wisdom (Perception) checks that rely on sight when you, the target, or whatever you're perceiving is in direct sunlight.");
     addFeat("Drow Magic", "You know the Dancing Lights cantrip. At 3rd level, cast Faerie Fire once per Long Rest. At 5th level, cast Darkness once per Long Rest. Charisma is your spellcasting ability.");
+// True when a listed (non-custom) race has no auto-applied traits/resources, so the UI can say "add them yourself".
+function raceLacksTemplate(race){
+  if(!race || !RACE_LIST.includes(race)) return false;
+  const d = RACES[raceToKind(race)];
+  return !(d && ((d.traits||[]).length || (d.resources||[]).length));
+}
     ["rapier","shortsword","handcrossbow"].forEach(w=>{ if(!state.proficiencies.weaponList.includes(w)) state.proficiencies.weaponList.push(w); });
   }
   render(); queueSave();
@@ -5370,6 +5382,7 @@ function render(){
         ` : `
           <select onchange="if(this.value==='__custom__'){set('subraceCustom', true);} else {selectSubrace(this.value)}">
             <option value="" ${state.subrace===''?"selected":""}>${t.noneOption}</option>
+        ${raceLacksTemplate(state.race) ? `<div class="formula-note" id="raceNoTemplateNote">${t.raceNoTemplateNote}</div>` : ""}
             ${(SUBRACE_MAP[state.race]||[]).map(sr=>`<option value="${sr}" ${state.subrace===sr?"selected":""}>${sr}</option>`).join("")}
             <option value="__custom__">${t.customOption}</option>
           </select>
