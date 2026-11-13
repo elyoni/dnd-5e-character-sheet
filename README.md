@@ -172,3 +172,9 @@ Re-run `node build.js` after editing `dnd_character_sheet.src.html` or `src/dice
 See [`CLAUDE.md`](CLAUDE.md) for architecture notes, coding conventions, and how the automated test suite (`tests/*.spec.js`, Playwright) is run.
 
 **Note:** this README describes user-facing content (races, classes, feats, mechanics) and should be updated whenever that content changes — new races/classes/traits, new panels, or other player-visible features.
+
+## License
+
+Code: [MIT](LICENSE). This work includes material from the System Reference Documents 5.1 and 5.2.1 by Wizards of the Coast LLC, licensed under [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode). Attribution, the list of non-SRD options (Fairy, Minotaur, Aasimar, Artificer and several subraces — described in original wording) and bundled-library licenses are in [THIRD_PARTY.md](THIRD_PARTY.md). The same attribution appears in the app's footer and Help → About & licenses. Unofficial; not affiliated with or endorsed by Wizards of the Coast.
+
+Feedback and bug reports: [GitHub Issues](https://github.com/elyoni/dnd-5e-character-sheet/issues).

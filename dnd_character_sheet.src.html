@@ -486,6 +486,7 @@ td input, td select{padding:6px 7px;font-size:15px;}
 .lang-corner{display:flex;gap:6px;align-self:flex-start;}
 .char-select-group{display:flex;gap:6px;align-items:center;}
 .icon-btn{padding:7px 10px;line-height:1;}
+.credit-footer a{color:inherit;}
 .credit-footer{text-align:center;color:var(--ink-faint);font-size:11px;letter-spacing:1px;margin-top:14px;opacity:0.7;}
 
 /* ---------- attack cards ---------- */
@@ -889,6 +890,8 @@ const T = {
     helpSecShare:"Import, Export & Sharing",
     helpSecShareBody:"Export downloads your character as a JSON file or generates a shareable link that encodes the whole character; Import loads a character back in from either a JSON file or a pasted share link. \"Ask AI\" lets you copy a text summary of your character to paste into an AI assistant, then paste its suggestions back in for review before anything is added to your sheet.",
     whatsNewItem1:"🎲 Real physics-based 3D dice — every roll (attacks, saves, skills, spell damage, the plain dice roller) now throws an actual die that settles for real, instead of an instant number.",
+    helpSecAbout:"About & licenses",
+    helpSecAboutBody:"Unofficial fan tool, not affiliated with or endorsed by Wizards of the Coast. Game rules content comes from the System Reference Documents 5.1 and 5.2.1 by Wizards of the Coast LLC, licensed under CC-BY-4.0 (creativecommons.org/licenses/by/4.0). A few options (e.g. Fairy, Minotaur, Aasimar, Artificer) are not in the SRD and are described in original wording. The app's own code is MIT-licensed, and 3D dice use three.js and cannon-es (both MIT). Full details: THIRD_PARTY.md in the GitHub repository.",
     whatsNewItem2:"🤖 Ask AI — export a curated snapshot of your character to paste into any AI chat, and bring its suggested feats/attacks/spells/resources/items back as one-by-one accept/discard cards.",
     whatsNewItem3:"A free-text Subclass field now sits next to Class.",
     whatsNewItem4:"🔒 Lock the Saving Throws or Skills panel to guard its checkboxes against accidental misclicks.",
@@ -1104,6 +1107,8 @@ const T = {
     helpSecShareBody:"ייצוא מוריד את הדמות שלכם כקובץ JSON או יוצר קישור לשיתוף שמקודד את כל הדמות; ייבוא טוען דמות בחזרה מקובץ JSON או מקישור שיתוף שמודבק ישירות. \"שאל AI\" מאפשר להעתיק סיכום טקסטואלי של הדמות שלכם להדבקה בעוזר AI, ואז להדביק את ההצעות שלו בחזרה לבדיקה לפני שמשהו נוסף לגיליון שלכם.",
     whatsNewItem1:"🎲 קוביות תלת-ממד עם פיזיקה אמיתית — כל הטלה (התקפות, הצלות, כישורים, נזק קסם, מטיל הקוביות הרגיל) מטילה עכשיו קובייה אמיתית שמתיישבת בפועל, במקום מספר מיידי.",
     whatsNewItem2:"🤖 שאל AI — מייצא תמונת מצב אוצרת של הדמות להדבקה בכל צ'אט AI, ומחזיר את ההצעות שלו (כישורים/התקפות/קסמים/משאבים/פריטים) ככרטיסים נפרדים לאישור או דחייה.",
+    helpSecAbout:"אודות ורישיונות",
+    helpSecAboutBody:"כלי מעריצים לא רשמי, ללא קשר או אישור מ-Wizards of the Coast. תוכן חוקי המשחק מגיע מה-System Reference Documents 5.1 ו-5.2.1 של Wizards of the Coast LLC, ברישיון CC-BY-4.0 (creativecommons.org/licenses/by/4.0). כמה אפשרויות (למשל Fairy, Minotaur, Aasimar, Artificer) אינן ב-SRD ומתוארות בניסוח מקורי. קוד האפליקציה ברישיון MIT, וקוביות התלת-ממד משתמשות ב-three.js וב-cannon-es (שתיהן MIT). פרטים מלאים: THIRD_PARTY.md במאגר ה-GitHub.",
     whatsNewItem3:"שדה טקסט חופשי לתת-מחלקה נוסף עכשיו ליד המחלקה.",
     whatsNewItem4:"🔒 ניתן לנעול את פאנל ההצלות או הכישורים כדי להגן על התיבות מפני לחיצות בטעות.",
     whatsNewItem5:"🛡️ בפאנל הזהות יש עכשיו תת-פרק הגדרות שמוסתר כברירת מחדל (ערכת נושא, חישוב אוטומטי של נק\"ח, מהירות, מיומנויות שריון/נשק/שפות) — יש לפתוח נעילה כדי לערוך. פאנל חדש לקריאה בלבד \"מיומנויות ושפות\" מתחת לכישורים מציג תמיד את הבחירות הנוכחיות.",
@@ -2897,6 +2902,7 @@ function helpModalHTML(t){
         <div style="font-size:13px;color:var(--gold);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">${t[head]}</div>
         <div style="font-size:13px;color:var(--ink-dim);line-height:1.6">${t[body]}</div>
       </div>`).join("")}
+    ["helpSecAbout", "helpSecAboutBody"],
       <div class="modal-actions">
         <button class="btn primary" onclick="closeHelpModal()">${t.closeBtn}</button>
       </div>
@@ -5798,7 +5804,11 @@ function render(){
       : (lang==='en' ? "⚠ This browser is blocking storage right now (e.g. private/incognito mode), so changes only last for this session. Use Print or Export to keep a copy." : "⚠ הדפדפן הזה חוסם אחסון כרגע (למשל מצב פרטי), אז שינויים נשמרים רק להפעלה הנוכחית. השתמש בהדפסה או ייצוא כדי לשמור עותק.")
   }</div>
 
-  <div class="credit-footer">Yoni Elentok · __DEPLOY_TIME__ · __COMMIT_SHA__</div>
+  <div class="credit-footer">Yoni Elentok · __DEPLOY_TIME__ · __COMMIT_SHA__<br>
+    <a href="https://github.com/elyoni/dnd-5e-character-sheet/issues" target="_blank" rel="noopener">${lang==='en' ? "Feedback / report a bug" : "משוב / דיווח על באג"}</a> ·
+    <a href="https://github.com/elyoni/dnd-5e-character-sheet" target="_blank" rel="noopener">GitHub</a><br>
+    ${lang==='en' ? "Game rules content from the System Reference Documents 5.1 and 5.2.1 by Wizards of the Coast LLC, licensed CC-BY-4.0." : "תוכן חוקי המשחק מתוך ה-System Reference Documents 5.1 ו-5.2.1 של Wizards of the Coast LLC, ברישיון CC-BY-4.0."}
+  </div>
 
   ${spellModalOpen ? `
   <div class="modal-backdrop no-print" onclick="if(event.target===this) closeSpellModal()">

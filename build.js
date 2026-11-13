@@ -84,7 +84,11 @@ function build() {
   let html = fs.readFileSync(SRC_HTML, "utf8");
 
   const threeIIFE = wrapVendorModuleAsIIFE(readVendor("three.module.min.js"), "THREE");
-  const cannonIIFE = wrapVendorModuleAsIIFE(readVendor("cannon-es.min.js"), "CANNON");
+  // cannon-es's minified build carries no license text of its own (only a jsDelivr
+  // banner), so embed the MIT notice from vendor/ ahead of it — three's build
+  // already keeps its own @license header.
+  const cannonLicense = `/*!\n${readVendor("LICENSE-cannon-es.txt").replace(/\*\//g, "* /")}*/\n`;
+  const cannonIIFE = cannonLicense + wrapVendorModuleAsIIFE(readVendor("cannon-es.min.js"), "CANNON");
   const diceModule = wrapDiceModule(fs.readFileSync(path.join(ROOT, "src", "dice-physics.js"), "utf8"));
   const racesClassesModule = fs.readFileSync(RACES_CLASSES_JS, "utf8");
   const shareLinkModule = fs.readFileSync(SHARE_LINK_JS, "utf8");

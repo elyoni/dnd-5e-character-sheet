@@ -6,12 +6,12 @@ img: content/images/races/fairy.jpg
 traits:
   - name: Fairy Magic
     nameHe: קסם פיות
-    notes: 'You know the Druidcraft cantrip. At 3rd level, cast Faerie Fire once per Long Rest (or with a spell slot). At 5th level, also cast Enlarge/Reduce the same way. Spellcasting ability: Int, Wis, or Cha (your choice).'
-    notesHe: 'אתם יודעים את הכישוף Druidcraft. ברמה 3, ניתן להטיל את Faerie Fire פעם אחת בכל מנוחה ארוכה (או עם משבצת כישוף). ברמה 5, ניתן גם להטיל את Enlarge/Reduce באותו אופן. יכולת ההטלה: שכל, חוכמה, או כריזמה (לבחירתכם).'
+    notes: 'You know the Druidcraft cantrip. From level 3 you can cast Faerie Fire for free once between Long Rests, and from level 5 the same goes for Enlarge/Reduce; spell slots work too. You pick Int, Wis or Cha as the casting stat.'
+    notesHe: 'אתם מכירים את הקנטריפ Druidcraft. מרמה 3 אפשר להטיל את Faerie Fire בחינם פעם אחת בין מנוחות ארוכות, ומרמה 5 אותו דבר עבור Enlarge/Reduce; אפשר גם להשתמש במשבצות כישוף. אתם בוחרים בינה, חוכמה או כריזמה כיכולת ההטלה.'
   - name: Flight
     nameHe: תעופה
-    notes: You have a flying speed equal to your walking speed. You can't use it while wearing medium or heavy armor.
-    notesHe: מהירות טיסה השווה למהירות ההליכה שלכם. לא ניתן להשתמש בה כאשר לובשים שריון בינוני או כבד.
+    notes: You can fly as fast as you can walk, but not while wearing medium or heavy armor.
+    notesHe: אפשר לעוף באותה מהירות שבה הולכים, אך לא בשריון בינוני או כבד.
     mod:
       stat: fly
       amount: 0
