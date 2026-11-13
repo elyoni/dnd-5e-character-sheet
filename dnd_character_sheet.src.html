@@ -487,6 +487,9 @@ td input, td select{padding:6px 7px;font-size:15px;}
 .char-select-group{display:flex;gap:6px;align-items:center;}
 .icon-btn{padding:7px 10px;line-height:1;}
 .credit-footer a{color:inherit;}
+.backup-banner{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--gold);border-radius:8px;background:var(--panel-2, transparent);font-size:13px;color:var(--ink-dim);}
+.backup-banner .backup-text{flex:1 1 240px;}
+.backup-banner .btn{padding:4px 10px;font-size:12px;}
 .credit-footer{text-align:center;color:var(--ink-faint);font-size:11px;letter-spacing:1px;margin-top:14px;opacity:0.7;}
 
 /* ---------- attack cards ---------- */
@@ -775,6 +778,10 @@ const T = {
     configTitle:"Configuration", hasSpellsLabel:"Has Spells", hasSpellsHint:"Shows/hides the Spells panel. Auto-guessed from Class, editable any time.",
     otherCustom:"Other / Custom", baseSpeedLabel:"Base Speed (ft)",
     raceNoTemplateNote:"No automatic racial traits for this race — add its traits yourself under Feats & Traits.",
+    backupBannerText:"💾 Your characters live only in this browser. Export a backup so a cleared cache or a new device doesn't cost you your hero.",
+    backupExportNow:"Export now", backupLater:"Remind me in a week",
+    helpSecPrivacy:"Your data & backups",
+    helpSecPrivacyBody:"There is no server and no account: this app runs entirely in your browser, and your characters are stored only on this device (in the browser's local storage). Nothing is uploaded, tracked or shared unless you copy a share link or paste a character into an AI chat yourself. Because of that, clearing your browser data, using a private window, or switching browser/device means the characters don't come with you — use ⬇ Export (JSON file) now and then to keep a backup, and ⬆ Import to restore it. A small reminder appears if you haven't exported in a week.",
     showGuidesLabel:"Show reference guides", showGuidesHint:"Shows/hides the \"On Your Turn\", \"If You're Attacked\" and \"How the numbers work\" panels.",
     themeLabel:"Theme", themeLeather:"Leather (default)", themeParchment:"Parchment (Light)", themeContrast:"High Contrast",
     slowDeviceLabel:"Slow device mode", slowDeviceHint:"Skips the animated 3D dice throw and just shows the rolled number — helps on older/slower devices.",
@@ -993,6 +1000,10 @@ const T = {
     configTitle:"הגדרות", hasSpellsLabel:"בעל קסמים", hasSpellsHint:"מציג/מסתיר את פאנל הקסמים. מוערך אוטומטית לפי המחלקה, ניתן לשינוי בכל עת.",
     otherCustom:"אחר / מותאם אישית", baseSpeedLabel:"מהירות בסיס (רגל)",
     raceNoTemplateNote:"אין תכונות גזע אוטומטיות לגזע הזה — הוסיפו את התכונות בעצמכם תחת יכולות ותכונות.",
+    backupBannerText:"💾 הדמויות שלכם שמורות רק בדפדפן הזה. ייצאו גיבוי כדי שניקוי מטמון או מכשיר חדש לא יעלימו את הגיבור שלכם.",
+    backupExportNow:"ייצוא עכשיו", backupLater:"הזכירו לי בעוד שבוע",
+    helpSecPrivacy:"המידע שלכם וגיבויים",
+    helpSecPrivacyBody:"אין שרת ואין חשבון: האפליקציה פועלת כולה בדפדפן, והדמויות נשמרות רק במכשיר הזה (באחסון המקומי של הדפדפן). שום דבר לא מועלה, לא נעקב ולא משותף אלא אם תעתיקו בעצמכם קישור שיתוף או תדביקו דמות בצ'אט עם AI. לכן ניקוי נתוני הדפדפן, חלון פרטי או מעבר לדפדפן/מכשיר אחר אומרים שהדמויות לא יבואו איתכם — השתמשו מדי פעם ב-⬇ ייצוא (קובץ JSON) לגיבוי, וב-⬆ ייבוא לשחזור. תזכורת קטנה תופיע אם לא ייצאתם במשך שבוע.",
     showGuidesLabel:"הצג מדריכי עזר", showGuidesHint:"מציג/מסתיר את הפאנלים \"בתור שלך\", \"אם תוקפים אותך\" ו\"איך המספרים עובדים\".",
     themeLabel:"ערכת נושא", themeLeather:"עור (ברירת מחדל)", themeParchment:"קלף (בהיר)", themeContrast:"ניגודיות גבוהה",
     slowDeviceLabel:"מצב מכשיר איטי", slowDeviceHint:"מדלג על הטלת קוביות התלת-ממד המונפשת ומציג רק את המספר שהתקבל — עוזר במכשירים ישנים/איטיים.",
@@ -2906,6 +2917,8 @@ function helpModalHTML(t){
       ${sections.map(([head, body]) => `
       <div class="modal-row">
         <div style="font-size:13px;color:var(--gold);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">${t[head]}</div>
+    ["helpSecPrivacy", "helpSecPrivacyBody"],
+    ["helpSecAbout", "helpSecAboutBody"],
         <div style="font-size:13px;color:var(--ink-dim);line-height:1.6">${t[body]}</div>
       </div>`).join("")}
     ["helpSecAbout", "helpSecAboutBody"],
@@ -3168,7 +3181,26 @@ function exportCharacter(){
   const a = document.createElement("a");
   a.href = url;
   a.download = (state.name || "character").replace(/[^a-z0-9\-_]+/gi, "_") + ".json";
+// ---- Backup reminder -------------------------------------------------------
+// Characters live only in this browser, so after BACKUP_REMIND_DAYS without a
+// file export (or without dismissing the reminder) a slim, non-modal banner
+// offers an export. Global, not per-character. `dnd-backup-ref` holds the ms
+// timestamp of the last export / dismissal; init() seeds it on first run so
+// nobody is nagged on day one.
+const BACKUP_REMIND_DAYS = 7;
+let backupRefTs = 0;
+function backupReminderDue(){
+  return !!backupRefTs && (Date.now() - backupRefTs) > BACKUP_REMIND_DAYS*86400000;
+}
+function markBackupRef(){
+  backupRefTs = Date.now();
+  (async ()=>{ try{ await storageSet("dnd-backup-ref", String(backupRefTs)); }catch(e){} })();
+}
+function snoozeBackupReminder(){ markBackupRef(); render(); }
+function exportFromBackupBanner(){ openExportModal(); }
+
   document.body.appendChild(a);
+  markBackupRef();
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
@@ -3181,6 +3213,7 @@ async function exportBundleAsFile(){
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
+  markBackupRef();
   a.download = (owner.name || "character").replace(/[^a-z0-9\-_]+/gi, "_") + "_bundle.json";
   document.body.appendChild(a);
   a.click();
@@ -5347,6 +5380,12 @@ function render(){
       <div class="field"><label>${t.name}</label>
         ${identityUnlocked ? `<input type="text" value="${state.name}" style="width:${dmgInputWidthCh(state.name)}ch" oninput="autoWidthInput(this)" onchange="set('name', this.value)">` : `<span class="feat-name-display id-box">${esc2(state.name)||"—"}</span>`}
       </div>
+  ${(persistent && backupReminderDue()) ? `
+  <div class="backup-banner no-print" id="backupBanner">
+    <span class="backup-text">${t.backupBannerText}</span>
+    <button class="btn primary" onclick="exportFromBackupBanner()">${t.backupExportNow}</button>
+    <button class="btn" onclick="snoozeBackupReminder()">${t.backupLater}</button>
+  </div>` : ""}
       <div class="field"><label>${t.cls}</label>
         ${identityUnlocked ? (state.clsCustom ? `
           <input type="text" value="${state.cls}" style="width:${dmgInputWidthCh(state.cls)}ch" oninput="autoWidthInput(this)" onchange="set('cls', this.value)" placeholder="Wizard">
@@ -5813,7 +5852,7 @@ function render(){
   </div>
 
   <div class="footnote">${persistent
-      ? (lang==='en' ? "Saved automatically in this browser. Switching to a different browser or device? Use Export/Import to bring a character along." : "נשמר אוטומטית בדפדפן הזה. עובר לדפדפן או מכשיר אחר? השתמש בייצוא/ייבוא כדי להעביר דמות.")
+      ? (lang==='en' ? "Saved automatically in this browser only — no server, your data never leaves your device. Clearing browser data erases it, so Export a backup now and then (also the way to move a character to another device)." : "נשמר אוטומטית בדפדפן הזה בלבד — אין שרת, והמידע לא עוזב את המכשיר שלך. ניקוי נתוני הדפדפן ימחק אותו, לכן כדאי לייצא גיבוי מדי פעם (וכך גם מעבירים דמות למכשיר אחר).")
       : (lang==='en' ? "⚠ This browser is blocking storage right now (e.g. private/incognito mode), so changes only last for this session. Use Print or Export to keep a copy." : "⚠ הדפדפן הזה חוסם אחסון כרגע (למשל מצב פרטי), אז שינויים נשמרים רק להפעלה הנוכחית. השתמש בהדפסה או ייצוא כדי לשמור עותק.")
   }</div>
 
@@ -6227,6 +6266,11 @@ window.addEventListener('resize', trimDiceHistories);
         // Fresh installs get onboarding, not the "what's new" popup — mark it
         // seen now so it never surfaces once they create their first character.
         try{ await storageSet("dnd-whatsnew-seen", WHATS_NEW_VERSION); }catch(e){}
+    try{
+      const backupRes = await storageGet("dnd-backup-ref");
+      const ts = backupRes ? parseInt(backupRes.value) : 0;
+      if(ts > 0) backupRefTs = ts; else markBackupRef();
+    }catch(e){}
       } else {
         if(!alreadyOnboarded){ try{ await storageSet("dnd-onboarded", "1"); }catch(e){} }
         const lastId = await getLastUsedId();
