@@ -535,6 +535,10 @@ input.item-name-input, .item-notes-input{font-size:13.5px;line-height:1.4;}
 .info-btn{width:26px;height:26px;border-radius:50%;border:1px solid var(--gold);background:transparent;color:var(--gold);font-family:'Cinzel',serif;font-style:italic;font-weight:700;font-size:14px;line-height:1;cursor:pointer;padding:0;opacity:.55;}
 .info-btn.has-notes{opacity:1;background:rgba(212,175,55,.15);box-shadow:0 0 6px rgba(212,175,55,.5);}
 .info-btn:hover{opacity:1;}
+.speed-info-row{padding:8px 0;border-bottom:1px dashed var(--leather-line);}
+.speed-info-row:last-of-type{border-bottom:none;}
+.speed-info-head{display:flex;justify-content:space-between;gap:12px;font-family:'Cinzel',serif;font-weight:700;color:var(--gold);}
+.speed-info-src{font-size:14px;color:var(--ink-faint);margin-top:4px;}
 .magic-box{position:relative;}
 .magic-in{animation:magicFade .35s ease-out;}
 .magic-in .magic-box{animation:magicIn .45s cubic-bezier(.2,.9,.3,1.2);}
@@ -816,6 +820,7 @@ const T = {
     backupExportNow:"Export now", backupLater:"Remind me in a week",
     helpSecPrivacy:"Your data & backups",
     helpSecPrivacyBody:"There is no server and no account: this app runs entirely in your browser, and your characters are stored only on this device (in the browser's local storage). Nothing is uploaded, tracked or shared unless you copy a share link or paste a character into an AI chat yourself. Because of that, clearing your browser data, using a private window, or switching browser/device means the characters don't come with you — use ⬇ Export (JSON file) now and then to keep a backup, and ⬆ Import to restore it. A small reminder appears if you haven't exported in a week.",
+    speedInfoTitle:"Movement & Senses",
     showEnglishLabel:"Show English next to Hebrew labels", showEnglishHint:"When the sheet is in Hebrew, adds the English term in small text after each label and name.",
     showGuidesLabel:"Show reference guides", showGuidesHint:"Shows/hides the \"On Your Turn\", \"If You're Attacked\" and \"How the numbers work\" panels.",
     themeLabel:"Theme", themeLeather:"Leather (default)", themeParchment:"Parchment (Light)", themeContrast:"High Contrast",
@@ -1040,6 +1045,7 @@ const T = {
     backupExportNow:"ייצוא עכשיו", backupLater:"הזכירו לי בעוד שבוע",
     helpSecPrivacy:"המידע שלכם וגיבויים",
     helpSecPrivacyBody:"אין שרת ואין חשבון: האפליקציה פועלת כולה בדפדפן, והדמויות נשמרות רק במכשיר הזה (באחסון המקומי של הדפדפן). שום דבר לא מועלה, לא נעקב ולא משותף אלא אם תעתיקו בעצמכם קישור שיתוף או תדביקו דמות בצ'אט עם AI. לכן ניקוי נתוני הדפדפן, חלון פרטי או מעבר לדפדפן/מכשיר אחר אומרים שהדמויות לא יבואו איתכם — השתמשו מדי פעם ב-⬇ ייצוא (קובץ JSON) לגיבוי, וב-⬆ ייבוא לשחזור. תזכורת קטנה תופיע אם לא ייצאתם במשך שבוע.",
+    speedInfoTitle:"תנועה וחושים",
     showEnglishLabel:"הצג אנגלית לצד התוויות", showEnglishHint:"כשהדף בעברית, מוסיף את המונח באנגלית בכתב קטן אחרי כל תווית ושם.",
     showGuidesLabel:"הצג מדריכי עזר", showGuidesHint:"מציג/מסתיר את הפאנלים \"בתור שלך\", \"אם תוקפים אותך\" ו\"איך המספרים עובדים\".",
     themeLabel:"ערכת נושא", themeLeather:"עור (ברירת מחדל)", themeParchment:"קלף (בהיר)", themeContrast:"ניגודיות גבוהה",
@@ -5106,6 +5112,48 @@ function resNotesModalHTML(t){
     </div>
   </div>`;
 }
+// Read-only "Movement & Senses" popup opened from the (i) button in the Speed box:
+// every speed/sense the character has, with the traits/feats that grant it.
+let speedInfoOpen = false;
+let speedInfoAnim = null;
+function openSpeedInfo(){ speedInfoOpen = true; speedInfoAnim = "in"; render(); }
+function closeSpeedInfo(){
+  const bd = document.getElementById("speedInfoBackdrop");
+  if(!bd || window.matchMedia("(prefers-reduced-motion: reduce)").matches){ speedInfoOpen = false; speedInfoAnim = null; render(); return; }
+  bd.classList.add("magic-out");
+  setTimeout(()=>{ speedInfoOpen = false; speedInfoAnim = null; render(); }, 320);
+}
+function speedInfoModalHTML(t){
+  const ft = lang==='en' ? 'ft' : 'רגל';
+  const rows = [
+    ["speed","🐇",t.speed,getEffectiveSpeed(state)],
+    ["climb","🕷️",t.climbSpeed,getEffectiveSecondarySpeed(state,"climb")],
+    ["swim","🏊",t.swimSpeed,getEffectiveSecondarySpeed(state,"swim")],
+    ["fly","🦅",t.flySpeed,state.hasFlySpeed||getEffectiveSecondarySpeed(state,"fly")>0 ? getEffectiveSecondarySpeed(state,"fly") : 0],
+    ["darkvision","👁️",t.featDarkvision,getEffectiveDarkvision(state)]
+  ].filter(r => r[0]==="speed" || r[3] > 0);
+  const body = rows.map(([stat,icon,label,val])=>{
+    const srcs = allEffectSources(state).filter(f => f.mod && f.mod.stat===stat);
+    const srcHTML = srcs.map(f=>`<div class="speed-info-src"><b>${esc2(f.name||"")}</b>${f.notes ? ` — ${esc2(f.notes)}` : ""}</div>`).join("");
+    return `<div class="speed-info-row">
+      <div class="speed-info-head"><span>${icon} ${label}</span><span class="mono">${val} ${ft}${stat!=="darkvision" ? ` (${Math.floor(val/5)} ${lang==='en'?'sq':'מש'})` : ""}</span></div>
+      ${stat==="speed" ? `<div class="speed-info-src">${t.speedBase} ${state.speed}${getFeatBonus(state,"speed")!==0 ? `, ${fm(getFeatBonus(state,"speed"))} ${lang==='en'?'feat':'תכונה'}` : ""}</div>` : ""}
+      ${srcHTML}
+    </div>`;
+  }).join("");
+  const anim = speedInfoAnim === "in" ? "magic-in" : "";
+  speedInfoAnim = null;
+  return `
+  <div id="speedInfoBackdrop" class="modal-backdrop magic-backdrop no-print ${anim}" onclick="if(event.target===this) closeSpeedInfo()">
+    <div class="modal-box magic-box">
+      <h3>${t.speedInfoTitle}</h3>
+      ${body}
+      <div class="modal-actions">
+        <button class="btn primary" onclick="closeSpeedInfo()">${t.doneBtn}</button>
+      </div>
+    </div>
+  </div>`;
+}
 function resourceRow(r, i){
   const t = T[lang];
   return `<tr>
@@ -5715,7 +5763,7 @@ function render(){
         <div class="formula-note">d20+DEX${getFeatBonus(state,"init")!==0 ? ` ${fm(getFeatBonus(state,"init"))} ${lang==='en'?'feat':'תכונה'}` : ""}</div>
       </div>
       <div class="combat-box">
-        <span class="label">🐇 ${t.speed}</span>
+        <span class="label">🐇 ${t.speed} <button class="info-btn no-print" style="opacity:1;width:20px;height:20px;font-size:12px;vertical-align:middle" onclick="openSpeedInfo()" title="${t.speedInfoTitle}" aria-label="${t.speedInfoTitle}">i</button></span>
         <div class="speed-value-group">
           <div class="big mono">${effSpeed}</div>
           <span class="speed-sq-badge">${Math.floor(effSpeed/5)} ${lang==='en'?'sq':'מש'}</span>
@@ -6001,6 +6049,7 @@ function render(){
   </div>
 
   ${resNotesOpen!==null ? resNotesModalHTML(t) : ""}
+  ${speedInfoOpen ? speedInfoModalHTML(t) : ""}
 
   ${spellModalOpen ? `
   <div class="modal-backdrop no-print" onclick="if(event.target===this) closeSpellModal()">
