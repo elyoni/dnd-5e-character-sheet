@@ -530,6 +530,27 @@ input.item-name-input, .item-notes-input{font-size:13.5px;line-height:1.4;}
 .item-notes-input{width:100%;resize:vertical;overflow:hidden;}
 .item-static{display:block;padding:8px 10px;font-size:13.5px;line-height:1.4;color:var(--ink);}
 .item-static-notes{white-space:pre-wrap;overflow-wrap:anywhere;}
+.info-btn{width:26px;height:26px;border-radius:50%;border:1px solid var(--gold);background:transparent;color:var(--gold);font-family:'Cinzel',serif;font-style:italic;font-weight:700;font-size:14px;line-height:1;cursor:pointer;padding:0;opacity:.55;}
+.info-btn.has-notes{opacity:1;background:rgba(212,175,55,.15);box-shadow:0 0 6px rgba(212,175,55,.5);}
+.info-btn:hover{opacity:1;}
+.magic-box{position:relative;}
+.magic-in{animation:magicFade .35s ease-out;}
+.magic-in .magic-box{animation:magicIn .45s cubic-bezier(.2,.9,.3,1.2);}
+.magic-out{animation:magicFadeOut .32s ease-in forwards;}
+.magic-out .magic-box{animation:magicOut .32s ease-in forwards;}
+@keyframes magicFade{from{background:rgba(0,0,0,0)}to{background:rgba(0,0,0,.6)}}
+@keyframes magicFadeOut{from{background:rgba(0,0,0,.6)}to{background:rgba(0,0,0,0)}}
+@keyframes magicIn{
+  0%{opacity:0;transform:scale(.2) rotate(-12deg);filter:blur(12px) brightness(2);box-shadow:0 0 0 rgba(212,175,55,0);}
+  60%{opacity:1;filter:blur(2px) brightness(1.5);box-shadow:0 0 60px 20px rgba(212,175,55,.55);}
+  100%{opacity:1;transform:scale(1) rotate(0);filter:none;box-shadow:0 10px 40px rgba(0,0,0,.6);}
+}
+@keyframes magicOut{
+  0%{opacity:1;transform:scale(1) rotate(0);filter:none;}
+  40%{box-shadow:0 0 60px 20px rgba(212,175,55,.55);filter:brightness(1.5);}
+  100%{opacity:0;transform:scale(.1) rotate(14deg);filter:blur(14px) brightness(2);}
+}
+@media (prefers-reduced-motion: reduce){.magic-in,.magic-in .magic-box,.magic-out,.magic-out .magic-box{animation:none;}}
 .res-notes-input{width:100%;font-size:13.5px;line-height:1.4;resize:vertical;overflow:hidden;}
 .spell-level-header{
   display:flex;justify-content:space-between;align-items:center;
@@ -4991,6 +5012,36 @@ function toggleResourceDot(ri, di){
   r.used = Math.max(0, Math.min(r.total, r.used));
   render(); queueSave();
 }
+// "What it does" notes live in a magic-style popup instead of a cramped table cell.
+let resNotesOpen = null;      // index of the resource whose notes popup is open
+let resNotesAnim = null;      // "in" | "out" | null — which spell animation to play on the next render
+function openResNotes(i){ resNotesOpen = i; resNotesAnim = "in"; render(); const ta=document.getElementById("resNotesTA"); if(ta) ta.focus(); }
+function closeResNotes(){
+  const bd = document.getElementById("resNotesBackdrop");
+  if(!bd || window.matchMedia("(prefers-reduced-motion: reduce)").matches){ resNotesOpen = null; resNotesAnim = null; render(); return; }
+  bd.classList.add("magic-out");
+  setTimeout(()=>{ resNotesOpen = null; resNotesAnim = null; render(); }, 320);
+}
+function setResNotesLive(v){ const r = state.resources[resNotesOpen]; if(r){ r.notes = v; queueSave(); } }
+function resNotesModalHTML(t){
+  const r = state.resources[resNotesOpen];
+  if(!r) return "";
+  const anim = resNotesAnim === "in" ? "magic-in" : "";
+  resNotesAnim = null;
+  return `
+  <div id="resNotesBackdrop" class="modal-backdrop magic-backdrop no-print ${anim}" onclick="if(event.target===this) closeResNotes()">
+    <div class="modal-box magic-box">
+      <h3>${esc2(r.name || t.resName)}</h3>
+      <div class="modal-row">
+        <label>${t.resNotes}</label>
+        <textarea id="resNotesTA" rows="7" style="width:100%" oninput="setResNotesLive(this.value)">${esc2(r.notes||"")}</textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn primary" onclick="closeResNotes()">${t.doneBtn}</button>
+      </div>
+    </div>
+  </div>`;
+}
 function resourceRow(r, i){
   const t = T[lang];
   return `<tr>
@@ -5004,7 +5055,7 @@ function resourceRow(r, i){
         <option value="other" ${r.recharge==='other'?'selected':''}>${t.rOther}</option>
       </select>
     </td>
-    <td><textarea class="res-notes-input" rows="${estimateTextRows(r.notes)}" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px';" onchange="set('resources.${i}.notes', this.value)">${r.notes}</textarea></td>
+    <td><button class="info-btn no-print ${r.notes?'has-notes':''}" onclick="openResNotes(${i})" title="${t.resNotes}" aria-label="${t.resNotes}">i</button></td>
     <td><button class="remove-row no-print" onclick="confirmRemove(()=>removeResource(${i}))" title="${t.del}">🗑️</button></td>
   </tr>`;
 }
@@ -5799,7 +5850,7 @@ function render(){
   <div class="panel ${foldedPanels['resources'] ? 'folded' : ''}">
     <h2 class="ref-toggle" onclick="togglePanelFold('resources')">${t.resources} ${foldIcon('resources')}</h2>
     <div class="table-scroll"><table>
-      <thead><tr><th>${t.resName}</th><th>${t.resUses}</th><th></th><th>${t.resRecharge}</th><th>${t.resNotes}</th><th></th></tr></thead>
+      <thead><tr><th>${t.resName}</th><th>${t.resUses}</th><th></th><th>${t.resRecharge}</th><th></th><th></th></tr></thead>
       <tbody>${state.resources.map(resourceRow).join("")}</tbody>
     </table></div>
     <button class="btn primary no-print" style="margin-top:10px" onclick="addResource()">➕ ${t.addResource}</button>
@@ -5877,6 +5928,8 @@ function render(){
     <a href="https://github.com/elyoni/dnd-5e-character-sheet" target="_blank" rel="noopener">GitHub</a><br>
     ${lang==='en' ? "Game rules content from the System Reference Documents 5.1 and 5.2.1 by Wizards of the Coast LLC, licensed CC-BY-4.0." : "תוכן חוקי המשחק מתוך ה-System Reference Documents 5.1 ו-5.2.1 של Wizards of the Coast LLC, ברישיון CC-BY-4.0."}
   </div>
+
+  ${resNotesOpen!==null ? resNotesModalHTML(t) : ""}
 
   ${spellModalOpen ? `
   <div class="modal-backdrop no-print" onclick="if(event.target===this) closeSpellModal()">
