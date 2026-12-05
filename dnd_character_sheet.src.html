@@ -710,6 +710,15 @@ input.item-name-input, .item-notes-input{font-size:13.5px;line-height:1.4;}
   .currency-input-wrap input[type=number]{width:48px;padding:0 6px;padding-inline-end:18px;}
   .responsive-table td.td-ac{flex:0 0 64px;}
   .responsive-table td.td-notes{flex:1 1 100%;order:3;}
+  /* Class Resources card: line 1 = name + (i) + delete, line 2 = uses + dots + recharge */
+  .responsive-table td.td-resname{order:1;flex:1 1 calc(100% - 88px);}
+  .responsive-table td.td-resname input{width:100% !important;}
+  .responsive-table td.td-resinfo{order:2;flex:0 0 auto;padding-bottom:3px;}
+  .responsive-table td.td-resinfo + td.td-delete{order:3;}
+  .responsive-table td.td-resuses{order:4;flex:0 0 56px;}
+  .responsive-table td.td-resdots{order:5;flex:1 1 60px;padding-bottom:6px;}
+  .responsive-table td.td-resdots .dots-row{margin-top:0;}
+  .responsive-table td.td-resrecharge{order:6;flex:0 0 auto;}
   .responsive-table td.td-eq{order:2;flex:0 0 auto;padding-bottom:2px;}
   .responsive-table td.td-eq input{width:18px;height:18px;}
   .responsive-table td.td-delete{order:4;flex:0 0 auto;padding-bottom:2px;margin-inline-start:auto;}
@@ -5045,18 +5054,18 @@ function resNotesModalHTML(t){
 function resourceRow(r, i){
   const t = T[lang];
   return `<tr>
-    <td><input type="text" value="${r.name}" style="width:${dmgInputWidthCh(r.name)}ch" oninput="autoWidthInput(this)" onchange="set('resources.${i}.name', this.value)"></td>
-    <td><input type="number" min="0" max="20" style="width:50px" value="${r.total}" onchange="setResourceTotal(${i}, this.value)"></td>
-    <td><div class="dots-row" style="justify-content:flex-start">${resourceDots(i)}</div></td>
-    <td>
+    <td class="td-resname" data-label="${t.resName}"><input type="text" class="item-name-input" value="${r.name}" style="width:${dmgInputWidthCh(r.name)}ch" oninput="autoWidthInput(this)" onchange="set('resources.${i}.name', this.value)"></td>
+    <td class="td-resuses" data-label="${t.resUses}"><input type="number" min="0" max="20" style="width:50px" value="${r.total}" onchange="setResourceTotal(${i}, this.value)"></td>
+    <td class="td-resdots"><div class="dots-row" style="justify-content:flex-start">${resourceDots(i)}</div></td>
+    <td class="td-resrecharge" data-label="${t.resRecharge}">
       <select onchange="set('resources.${i}.recharge', this.value)">
         <option value="short" ${r.recharge==='short'?'selected':''}>${t.rShort}</option>
         <option value="long" ${r.recharge==='long'?'selected':''}>${t.rLong}</option>
         <option value="other" ${r.recharge==='other'?'selected':''}>${t.rOther}</option>
       </select>
     </td>
-    <td><button class="info-btn no-print ${r.notes?'has-notes':''}" onclick="openResNotes(${i})" title="${t.resNotes}" aria-label="${t.resNotes}">i</button></td>
-    <td><button class="remove-row no-print" onclick="confirmRemove(()=>removeResource(${i}))" title="${t.del}">🗑️</button></td>
+    <td class="td-resinfo"><button class="info-btn no-print ${r.notes?'has-notes':''}" onclick="openResNotes(${i})" title="${t.resNotes}" aria-label="${t.resNotes}">i</button></td>
+    <td class="td-delete"><button class="remove-row no-print" onclick="confirmRemove(()=>removeResource(${i}))" title="${t.del}">🗑️</button></td>
   </tr>`;
 }
 function addResource(name, total, recharge, notes){
@@ -5849,7 +5858,7 @@ function render(){
 
   <div class="panel ${foldedPanels['resources'] ? 'folded' : ''}">
     <h2 class="ref-toggle" onclick="togglePanelFold('resources')">${t.resources} ${foldIcon('resources')}</h2>
-    <div class="table-scroll"><table>
+    <div class="table-scroll"><table class="responsive-table">
       <thead><tr><th>${t.resName}</th><th>${t.resUses}</th><th></th><th>${t.resRecharge}</th><th></th><th></th></tr></thead>
       <tbody>${state.resources.map(resourceRow).join("")}</tbody>
     </table></div>
