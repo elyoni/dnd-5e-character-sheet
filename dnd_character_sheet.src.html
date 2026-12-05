@@ -143,6 +143,23 @@ select.res-recharge-select{background-image:none;padding:0 10px;min-width:128px;
   margin-bottom:16px;
   position:relative;
 }
+
+/* Section navigator rail (fixed, inline-end edge) */
+#section-nav{position:fixed;top:50%;inset-inline-end:6px;transform:translate(120%,-50%);z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding:6px 4px;border-radius:14px;background:rgba(0,0,0,0.35);backdrop-filter:blur(3px);touch-action:none;user-select:none;max-height:90vh;opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s;}
+[dir=rtl] #section-nav{transform:translate(-120%,-50%);}
+#section-nav.show,#section-nav:hover{opacity:1;pointer-events:auto;transform:translate(0,-50%);}
+#section-nav:empty{display:none;}
+#section-nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;flex-direction:row-reverse;padding:3px 4px;border-radius:10px;font-size:12px;line-height:1.1;color:var(--ink-faint);white-space:nowrap;}
+[dir=rtl] #section-nav button{flex-direction:row;}
+#section-nav button .dot{width:8px;height:8px;border-radius:50%;background:var(--ink-faint);opacity:.6;flex:none;}
+#section-nav button .lbl{max-width:150px;overflow:hidden;text-overflow:ellipsis;}
+#section-nav button.active{color:var(--gold-bright);font-weight:bold;}
+#section-nav button.active .dot{background:var(--gold-bright);opacity:1;box-shadow:0 0 6px var(--gold-bright);}
+#section-nav button.nav-close{align-self:flex-end;font-size:14px;padding:0 6px 2px;color:var(--ink);opacity:.8;}
+#section-nav button.nav-close:hover{color:var(--gold-bright);opacity:1;}
+#section-nav.dismissed{display:none;}
+@media(max-width:700px){#section-nav button .lbl{max-width:100px;}}
+@media print{#section-nav{display:none;}}
 .panel.folded{padding-bottom:16px;}
 .panel.folded > *:not(h2){display:none!important;}
 .panel.folded h2 .view-toggle-group{display:none;}
@@ -3087,6 +3104,10 @@ function helpModalHTML(t){
   <div class="modal-backdrop no-print" onclick="if(event.target===this) closeHelpModal()">
     <div class="modal-box" style="max-width:640px">
       <h3>${t.helpModalTitle}</h3>
+      <div class="modal-row">
+        <label class="atk-prof-chip"><input type="checkbox" ${showGuides?"checked":""} onchange="setShowGuides(this.checked)">${t.showGuidesLabel}</label>
+        <div class="formula-note">${t.showGuidesHint}</div>
+      </div>
       ${sections.map(([head, body]) => `
       <div class="modal-row">
         <div style="font-size:13px;color:var(--gold);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">${t[head]}</div>
@@ -5608,6 +5629,7 @@ function render(){
     `;
     document.documentElement.dir = lang==='he' ? 'rtl' : 'ltr';
     restoreScroll();
+    updateSectionNav();
     return;
   }
 
@@ -6492,6 +6514,7 @@ function render(){
   document.documentElement.setAttribute("data-theme", theme);
   trimDiceHistories();
   restoreScroll();
+  updateSectionNav();
 }
 function trimDiceHistories(){
   document.querySelectorAll('.dice-history.compact').forEach(el=>{
@@ -6508,6 +6531,65 @@ function trimDiceHistories(){
   });
 }
 window.addEventListener('resize', trimDiceHistories);
+/* ---------- Section navigator: scroll-spy rail, click or drag to jump ---------- */
+const NAV_KEYS = { identity:'identityConfigTitle', abilities:'abilities', combat:'combat', saves:'saves', skills:'skills', proficiencies:'proficiencies', inventory:'inventory', attacks:'attacks', spells:'spells', featsTraits:'featsTraits', resources:'resources', notes:'notes', turnFlow:'turnFlowTitle', atkFlow:'atkFlowTitle' };
+let navSections = [], navActive = 0;
+function updateSectionNav(){
+  let el = document.getElementById('section-nav');
+  if(!el){ el = document.createElement('div'); el.id = 'section-nav'; el.className = 'no-print'; document.body.appendChild(el); initSectionNavDrag(el); }
+  const t = T[lang];
+  navSections = [];
+  document.querySelectorAll('#app .panel > h2.ref-toggle').forEach(h=>{
+    const m = (h.getAttribute('onclick')||'').match(/togglePanelFold\('(\w+)'\)/);
+    if(m && NAV_KEYS[m[1]] && t[NAV_KEYS[m[1]]]) navSections.push({ el:h.parentElement, label:t[NAV_KEYS[m[1]]] });
+  });
+  el.innerHTML = `<button type="button" class="nav-close" title="${esc2(t.close||'×')}" onclick="closeSectionNav()">✕</button>` + navSections.map((s,i)=>`<button type="button" data-i="${i}" title="${esc2(s.label)}" onclick="goToSection(${i})"><span class="dot"></span><span class="lbl">${esc2(s.label)}</span></button>`).join("");
+  navActive = -1;
+  refreshSectionNav();
+}
+function refreshSectionNav(){
+  const el = document.getElementById('section-nav');
+  if(!el || !navSections.length) return;
+  let a = 0;
+  navSections.forEach((s,i)=>{ if(s.el.getBoundingClientRect().top <= 120) a = i; });
+  if(window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) a = navSections.length-1;
+  if(a === navActive) return;
+  navActive = a;
+  el.querySelectorAll('button[data-i]').forEach((b,i)=>{
+    const d = Math.abs(i-a);
+    b.classList.toggle('active', d===0);
+    b.style.fontSize = [17,14,12.5,11.5,10.5][Math.min(d,4)] + 'px';
+    b.style.opacity = [1,.9,.8,.7,.6][Math.min(d,4)];
+  });
+}
+function closeSectionNav(){ const el = document.getElementById('section-nav'); if(el) el.classList.add('dismissed'); }
+function goToSection(i, instant){
+  const s = navSections[i]; if(!s) return;
+  window.scrollTo({ top: Math.max(0, s.el.getBoundingClientRect().top + window.scrollY - 12), behavior: instant ? 'auto' : 'smooth' });
+}
+function initSectionNavDrag(el){
+  let dragging = false, moved = false, last = -1;
+  el.addEventListener('pointerdown', e=>{ dragging = true; moved = false; last = -1; });
+  el.addEventListener('pointermove', e=>{
+    if(!dragging) return;
+    const bs = el.querySelectorAll('button[data-i]');
+    const top = bs[0].getBoundingClientRect().top, h = bs[bs.length-1].getBoundingClientRect().bottom - top;
+    const i = Math.min(navSections.length-1, Math.max(0, Math.floor((e.clientY - top) / h * navSections.length)));
+    if(i !== last){ if(last !== -1 && !moved){ moved = true; try{ el.setPointerCapture(e.pointerId); }catch(_){} }  last = i; if(moved) goToSection(i, true); }
+  });
+  const end = e=>{ if(dragging && moved) el.addEventListener('click', ev=>ev.stopPropagation(), { capture:true, once:true }); dragging = false; };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+}
+let navHideTimer = null;
+function showSectionNav(){
+  const el = document.getElementById('section-nav'); if(!el) return;
+  el.classList.add('show');
+  clearTimeout(navHideTimer);
+  navHideTimer = setTimeout(()=>{ if(!el.matches(':hover')) el.classList.remove('show'); }, 700);
+}
+window.addEventListener('scroll', ()=>{ refreshSectionNav(); showSectionNav(); }, { passive:true });
+window.addEventListener('resize', refreshSectionNav);
+
 
 (async function init(){
   document.getElementById("app").innerHTML = `<div style="padding:40px;text-align:center;color:#b8a97e">Loading…</div>`;
