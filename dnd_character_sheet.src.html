@@ -100,6 +100,14 @@ h1,h2,h3,.label,.stat-num,button,select,.tab{font-family:'Cinzel',serif;}
 }
 .title-block .sub{color:var(--ink-faint);font-size:13px;letter-spacing:3px;text-transform:uppercase;margin-top:2px;}
 .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.sheet-search{display:flex;align-items:center;gap:6px;flex:1 1 120px;min-width:0;}
+.sheet-search input{flex:1;min-width:0;width:100%;}
+.topbar .btn, .topbar .sheet-search input{height:40px;box-sizing:border-box;padding-top:0;padding-bottom:0;display:inline-flex;align-items:center;justify-content:center;}
+.topbar .sheet-search input{display:block;}
+.topbar .lang-corner{align-self:center;flex:1 1 300px;justify-content:flex-end;max-width:640px;}
+.search-hidden{display:none!important;}
+.panel.folded.search-open > *:not(h2){display:block!important;}
+.search-empty{text-align:center;opacity:.7;padding:12px;}
 select, .btn{
   background:var(--panel-2);color:var(--ink);border:1px solid var(--leather-line);
   border-radius:var(--radius);padding:7px 12px;font-size:13px;letter-spacing:1px;
@@ -317,6 +325,27 @@ td input, td select{padding:6px 7px;font-size:15px;}
 .dot{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--gold);cursor:pointer;display:inline-block;transition:background .1s;}
 .dot.filled{background:var(--gold);box-shadow:0 0 4px rgba(201,162,39,0.55);}
 .dot:hover{border-color:var(--gold-bright);}
+.coin-purse{display:block!important;width:100%;}
+.coin-purse > .dim-label{display:block;margin:0 0 8px;}
+.coin-full{font-size:12px;font-weight:400;color:var(--ink-faint);}
+.coin-worth{font-size:12px;font-weight:400;color:var(--ink-faint);letter-spacing:1px;text-transform:uppercase;margin-inline-start:6px;}
+.coin-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;}
+.coin-chip{display:inline-flex;align-items:center;gap:6px;background:var(--panel-2);border:1px solid var(--leather-line);border-radius:999px;padding:3px 12px;font-size:14px;color:var(--ink);}
+.coin-chip b{color:var(--gold-bright);font-family:'Cinzel',serif;}
+.coin-grid{display:flex;flex-wrap:wrap;gap:8px 14px;}
+.coin-cell{display:flex;align-items:center;gap:6px;min-width:0;}
+.coin-cell .currency-input-wrap input[type=number]{height:28px;line-height:26px;font-size:15px;}
+.coin-cell .currency-input-wrap{flex:0 0 auto;display:block;}
+.coin-cell .currency-input-wrap input[type=number]{width:62px;}
+.coin-disc{flex:0 0 auto;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:'Cinzel',serif;font-weight:700;font-size:9px;letter-spacing:0;color:rgba(0,0,0,.65);text-shadow:0 1px 0 rgba(255,255,255,.35);
+  background:radial-gradient(circle at 32% 28%,var(--c1),var(--c2) 62%,var(--c3));
+  box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.25),inset 0 0 0 3px rgba(255,255,255,.18),0 1px 3px rgba(0,0,0,.5);}
+.coin-cp{--c1:#f0b27a;--c2:#b87333;--c3:#7a4a1e;}
+.coin-sp{--c1:#ffffff;--c2:#c4c8d0;--c3:#8a909c;}
+.coin-ep{--c1:#f4f0c0;--c2:#c9c27a;--c3:#8f8a4a;}
+.coin-gp{--c1:#fff0a0;--c2:#e2b934;--c3:#a67c00;}
+.coin-pp{--c1:#ffffff;--c2:#cfe3f1;--c3:#7fa6c4;}
 .dim-label{font-size:10.5px;color:var(--ink-faint);letter-spacing:1px;text-transform:uppercase;margin-right:4px;}
 
 /* ---------- turn / combat flow ---------- */
@@ -354,7 +383,7 @@ td input, td select{padding:6px 7px;font-size:15px;}
 .armor-row label{display:flex;align-items:center;gap:5px;}
 .currency-input-wrap{position:relative;display:inline-block;}
 .currency-input-wrap input[type=number]{
-  width:64px;height:32px;line-height:30px;box-sizing:border-box;text-align:center;
+  width:92px;height:32px;line-height:30px;box-sizing:border-box;text-align:center;
   padding:0 6px;padding-inline-end:18px;
 }
 .currency-stepper{position:absolute;top:1px;bottom:1px;inset-inline-end:1px;width:16px;display:flex;flex-direction:column;}
@@ -674,6 +703,7 @@ input.item-name-input, .item-notes-input{font-size:13.5px;line-height:1.4;}
 @media(max-width:480px){
   body{padding:16px 10px 40px;font-size:16px;}
   .topbar{flex-direction:column;align-items:flex-start;}
+  .topbar .lang-corner{align-self:stretch;flex:0 0 auto;max-width:none;justify-content:flex-start;}
   .title-block h1{font-size:22px;}
   .controls{width:100%;}
   .controls select, .controls .btn{flex:1 1 auto;font-size:12px;padding:7px 8px;}
@@ -714,7 +744,7 @@ input.item-name-input, .item-notes-input{font-size:13.5px;line-height:1.4;}
   .responsive-table td.td-cat{flex:1 1 100px;}
   .responsive-table td.td-name{flex:1 1 90px;}
   .responsive-table td.td-qty{flex:0 0 56px;}
-  .currency-input-wrap input[type=number]{width:48px;padding:0 6px;padding-inline-end:18px;}
+  .currency-input-wrap input[type=number]{width:64px;padding:0 6px;padding-inline-end:18px;}
   .responsive-table td.td-ac{flex:0 0 64px;}
   .responsive-table td.td-notes{flex:1 1 100%;order:3;}
   /* Class Resources card: line 1 = name + (i) + delete, line 2 = uses + dots + recharge */
@@ -821,6 +851,8 @@ const T = {
     helpSecPrivacy:"Your data & backups",
     helpSecPrivacyBody:"There is no server and no account: this app runs entirely in your browser, and your characters are stored only on this device (in the browser's local storage). Nothing is uploaded, tracked or shared unless you copy a share link or paste a character into an AI chat yourself. Because of that, clearing your browser data, using a private window, or switching browser/device means the characters don't come with you — use ⬇ Export (JSON file) now and then to keep a backup, and ⬆ Import to restore it. A small reminder appears if you haven't exported in a week.",
     speedInfoTitle:"Movement & Senses",
+    coinInfoTitle:"Coin conversion", coinName:{cp:"Copper piece",sp:"Silver piece",ep:"Electrum piece",gp:"Gold piece",pp:"Platinum piece"}, coinInfoWorth:"is worth", coinInfoBtn:"How coins convert", coinInfoIntro:"Every coin is worth a fixed amount of the others. Gold (GP) is the standard unit; 50 coins weigh about 1 lb.", coinInfoTotal:"Your total", coinInfoTotalNote:"in gold pieces, counting every coin you carry",
+    searchPlaceholder:"🔍 Search the sheet (skills, spells, feats, items...)", searchClear:"Clear search", searchNone:"Nothing matches your search.",
     showEnglishLabel:"Show English next to Hebrew labels", showEnglishHint:"When the sheet is in Hebrew, adds the English term in small text after each label and name.",
     showGuidesLabel:"Show reference guides", showGuidesHint:"Shows/hides the \"On Your Turn\", \"If You're Attacked\" and \"How the numbers work\" panels.",
     themeLabel:"Theme", themeLeather:"Leather (default)", themeParchment:"Parchment (Light)", themeContrast:"High Contrast",
@@ -1046,6 +1078,8 @@ const T = {
     helpSecPrivacy:"המידע שלכם וגיבויים",
     helpSecPrivacyBody:"אין שרת ואין חשבון: האפליקציה פועלת כולה בדפדפן, והדמויות נשמרות רק במכשיר הזה (באחסון המקומי של הדפדפן). שום דבר לא מועלה, לא נעקב ולא משותף אלא אם תעתיקו בעצמכם קישור שיתוף או תדביקו דמות בצ'אט עם AI. לכן ניקוי נתוני הדפדפן, חלון פרטי או מעבר לדפדפן/מכשיר אחר אומרים שהדמויות לא יבואו איתכם — השתמשו מדי פעם ב-⬇ ייצוא (קובץ JSON) לגיבוי, וב-⬆ ייבוא לשחזור. תזכורת קטנה תופיע אם לא ייצאתם במשך שבוע.",
     speedInfoTitle:"תנועה וחושים",
+    coinInfoTitle:"המרת מטבעות", coinName:{cp:"מטבע נחושת",sp:"מטבע כסף",ep:"מטבע אלקטרום",gp:"מטבע זהב",pp:"מטבע פלטינה"}, coinInfoWorth:"שווה", coinInfoBtn:"איך מטבעות מומרים", coinInfoIntro:"לכל מטבע יש ערך קבוע ביחס לאחרים. זהב (GP) הוא יחידת הבסיס; 50 מטבעות שוקלים בערך חצי קילו.", coinInfoTotal:"הסך שלך", coinInfoTotalNote:"במטבעות זהב, כולל כל המטבעות שאתה נושא",
+    searchPlaceholder:"🔍 חיפוש בדף (כישורים, לחשים, כישרונות, ציוד...)", searchClear:"נקה חיפוש", searchNone:"אין תוצאות לחיפוש.",
     showEnglishLabel:"הצג אנגלית לצד התוויות", showEnglishHint:"כשהדף בעברית, מוסיף את המונח באנגלית בכתב קטן אחרי כל תווית ושם.",
     showGuidesLabel:"הצג מדריכי עזר", showGuidesHint:"מציג/מסתיר את הפאנלים \"בתור שלך\", \"אם תוקפים אותך\" ו\"איך המספרים עובדים\".",
     themeLabel:"ערכת נושא", themeLeather:"עור (ברירת מחדל)", themeParchment:"קלף (בהיר)", themeContrast:"ניגודיות גבוהה",
@@ -1295,6 +1329,42 @@ function buildHeToEn(){
 // Post-render pass: for any text node whose whole text is a known Hebrew
 // label, append <span class="en-sub">English</span>. Done on the DOM (not in
 // the translation table) so attributes/options/inputs are never affected.
+// Sheet search: pure DOM filter (no render), re-applied after every render().
+let searchQuery = "";
+function applySearch(){
+  const app = document.getElementById("app"); if(!app) return;
+  const q = searchQuery.trim().toLowerCase();
+  const txt = el => { // dropdowns count by their selected option only, not every option in the list
+    const c = el.cloneNode(true);
+    c.querySelectorAll("option").forEach(o=>o.remove());
+    const sel = Array.from(el.querySelectorAll("select")).map(i=>i.selectedOptions[0]?.textContent||"");
+    const val = Array.from(el.querySelectorAll("input:not([type=checkbox]),textarea")).map(i=>i.value);
+    return (c.textContent + " " + sel.join(" ") + " " + val.join(" ")).toLowerCase();
+  };
+  const hide = (el,h) => el.classList.toggle("search-hidden", h);
+  let any = false;
+  app.querySelectorAll(".panel").forEach(panel=>{
+    const rows = panel.querySelectorAll("tbody tr, .list-row, .attack-card, .spell-item, .ability, .combat-box, .id-fields .field");
+    rows.forEach(r=>hide(r,false));
+    panel.classList.remove("search-open");
+    if(!q){ hide(panel,false); return; }
+    const h2 = panel.querySelector("h2");
+    let show;
+    if(h2 && h2.textContent.toLowerCase().includes(q)) show = true;
+    else if(rows.length){
+      let n = 0;
+      rows.forEach(r=>{ const m = txt(r).includes(q); hide(r,!m); if(m) n++; });
+      show = n>0;
+    } else show = txt(panel).includes(q);
+    hide(panel,!show);
+    if(show){ any = true; panel.classList.add("search-open"); }
+  });
+  const none = document.getElementById("searchNone");
+  if(none) none.style.display = (q && !any) ? "" : "none";
+}
+function setSearch(v){ searchQuery = v; applySearch(); const c=document.getElementById("searchClear"); if(c) c.style.display = v?"":"none"; }
+function clearSearch(){ const i=document.getElementById("sheetSearch"); if(i){ i.value=""; i.focus(); } setSearch(""); }
+
 function annotateEnglish(){
   if(!showEnglish || lang!=='he') return;
   const app = document.getElementById("app"); if(!app) return;
@@ -5154,6 +5224,41 @@ function speedInfoModalHTML(t){
     </div>
   </div>`;
 }
+let coinInfoOpen = false;
+let coinInfoAnim = null;
+const COIN_ICON = {cp:"🟠",sp:"⚪",ep:"🔵",gp:"🟡",pp:"💠"};
+const COIN_IN_CP = {cp:1,sp:10,ep:50,gp:100,pp:1000};
+function openCoinInfo(){ coinInfoOpen = true; coinInfoAnim = "in"; render(); }
+function closeCoinInfo(){
+  const bd = document.getElementById("coinInfoBackdrop");
+  if(!bd || window.matchMedia("(prefers-reduced-motion: reduce)").matches){ coinInfoOpen = false; coinInfoAnim = null; render(); return; }
+  bd.classList.add("magic-out");
+  setTimeout(()=>{ coinInfoOpen = false; coinInfoAnim = null; render(); }, 320);
+}
+function coinInfoModalHTML(t){
+  const order = ["pp","gp","ep","sp","cp"];
+  const label = c => `${COIN_ICON[c]} ${c.toUpperCase()}`;
+  const rows = order.slice(0,-1).map((c,i)=>{
+    const chips = order.slice(i+1).map(o=>`<span class="coin-chip"><b>${COIN_IN_CP[c]/COIN_IN_CP[o]}</b> ${label(o)} <span class="coin-full">${t.coinName[o]}</span></span>`).join("");
+    return `<div class="speed-info-row"><div class="speed-info-head"><span>1 ${label(c)} <span class="coin-full">${t.coinName[c]}</span> <span class="coin-worth">${t.coinInfoWorth}</span></span></div><div class="coin-chips">${chips}</div></div>`;
+  }).join("");
+  const cur = state.inventory.currency;
+  const totalGp = order.reduce((n,c)=>n+(cur[c]||0)*COIN_IN_CP[c],0)/100;
+  const anim = coinInfoAnim === "in" ? "magic-in" : "";
+  coinInfoAnim = null;
+  return `
+  <div id="coinInfoBackdrop" class="modal-backdrop magic-backdrop no-print ${anim}" onclick="if(event.target===this) closeCoinInfo()">
+    <div class="modal-box magic-box">
+      <h3>${t.coinInfoTitle}</h3>
+      <div class="formula-note" style="margin-bottom:10px">${t.coinInfoIntro}</div>
+      ${rows}
+      <div class="speed-info-row"><div class="speed-info-head"><span>${t.coinInfoTotal}</span><span class="mono">${totalGp} ${COIN_ICON.gp} GP</span></div><div class="speed-info-src">${t.coinInfoTotalNote}</div></div>
+      <div class="modal-actions">
+        <button class="btn primary" onclick="closeCoinInfo()">${t.doneBtn}</button>
+      </div>
+    </div>
+  </div>`;
+}
 function resourceRow(r, i){
   const t = T[lang];
   return `<tr>
@@ -5479,6 +5584,7 @@ function render(){
     }
     window.scrollTo(0, savedPageScrollY);
     annotateEnglish();
+    applySearch();
   };
 
   if(!state){
@@ -5525,6 +5631,10 @@ function render(){
       <div class="sub">${t.sub}</div>
     </div>
     <div class="lang-corner no-print">
+      <div class="sheet-search no-print">
+        <input type="text" id="sheetSearch" value="${esc2(searchQuery)}" placeholder="${t.searchPlaceholder}" oninput="setSearch(this.value)" autocomplete="off">
+        <button class="btn" id="searchClear" style="${searchQuery?'':'display:none'}" onclick="clearSearch()" title="${t.searchClear}">✕</button>
+      </div>
       <button class="btn ${lang==='en'?'primary':''}" onclick="switchLang('en')">EN</button>
       <button class="btn ${lang==='he'?'primary':''}" onclick="switchLang('he')">עב</button>
       ${lang==='he' ? `<button class="btn ${showEnglish?'primary':''}" title="${t.showEnglishLabel}" onclick="setShowEnglish(!showEnglish)">עב+EN</button>` : ""}
@@ -5549,6 +5659,7 @@ function render(){
       <button class="btn" onclick="openHelpModal()">${t.helpBtn}</button>
       <span class="save-status" id="saveStatus">✓ ${t.saved}</span>
     </div>
+  <div class="search-empty" id="searchNone" style="display:none">${t.searchNone}</div>
   ${(persistent && backupReminderDue()) ? `
   <div class="backup-banner no-print" id="backupBanner">
     <span class="backup-text">${t.backupBannerText}</span>
@@ -5865,9 +5976,9 @@ function render(){
   <div class="panel ${foldedPanels['inventory'] ? 'folded' : ''}">
     <h2 class="ref-toggle" onclick="togglePanelFold('inventory')">${t.inventory} ${foldIcon('inventory')}</h2>
     <div class="armor-row" style="margin-top:0;padding-top:0;border-top:none">
-      <div class="grp">
-        <span class="dim-label">${t.currency}</span>
-        ${["cp","sp","ep","gp","pp"].map(c=>`<span class="dim-label" style="text-transform:uppercase">${c}</span><span class="currency-input-wrap"><input type="number" min="0" class="no-spinner" value="${state.inventory.currency[c]}" onchange="set('inventory.currency.${c}', parseInt(this.value)||0)"><span class="currency-stepper"><button type="button" tabindex="-1" onclick="stepCurrency('${c}',1)" title="+1">▲</button><button type="button" tabindex="-1" onclick="stepCurrency('${c}',-1)" title="-1">▼</button></span></span>`).join("")}
+      <div class="grp coin-purse">
+        <span class="dim-label"><button class="info-btn no-print" style="opacity:1;width:20px;height:20px;font-size:12px;vertical-align:middle" onclick="openCoinInfo()" title="${t.coinInfoBtn}" aria-label="${t.coinInfoBtn}">i</button> ${t.currency}</span>
+        <div class="coin-grid">${["cp","sp","ep","gp","pp"].map(c=>`<div class="coin-cell"><span class="coin-disc coin-${c}" title="${c.toUpperCase()}">${c.toUpperCase()}</span><span class="currency-input-wrap"><input type="number" min="0" class="no-spinner" value="${state.inventory.currency[c]}" onchange="set('inventory.currency.${c}', parseInt(this.value)||0)"><span class="currency-stepper"><button type="button" tabindex="-1" onclick="stepCurrency('${c}',1)" title="+1">▲</button><button type="button" tabindex="-1" onclick="stepCurrency('${c}',-1)" title="-1">▼</button></span></span></div>`).join("")}</div>
       </div>
     </div>
     <h3 style="margin:12px 0 4px;font-size:13px;color:var(--gold);display:flex;align-items:center;justify-content:space-between">${t.gearTable}${lockIcon('gear')}</h3>
@@ -6050,6 +6161,7 @@ function render(){
 
   ${resNotesOpen!==null ? resNotesModalHTML(t) : ""}
   ${speedInfoOpen ? speedInfoModalHTML(t) : ""}
+  ${coinInfoOpen ? coinInfoModalHTML(t) : ""}
 
   ${spellModalOpen ? `
   <div class="modal-backdrop no-print" onclick="if(event.target===this) closeSpellModal()">
