@@ -228,6 +228,7 @@ textarea{resize:vertical;font-size:15.5px;line-height:1.5;}
 .ability .score-input{
   width:48px;margin:4px auto 0;text-align:center;font-size:14.5px;padding:4px;
 }
+.en-sub{font-family:'EB Garamond',serif;text-transform:none;font-variant:normal;font-size:0.72em;color:var(--ink-faint);font-weight:400;letter-spacing:0.3px;margin-inline-start:4px;white-space:nowrap;}
 .formula-note{font-size:11.5px;color:var(--ink-faint);margin-top:3px;letter-spacing:0.5px;}
 
 /* ---------- combat strip ---------- */
@@ -815,6 +816,7 @@ const T = {
     backupExportNow:"Export now", backupLater:"Remind me in a week",
     helpSecPrivacy:"Your data & backups",
     helpSecPrivacyBody:"There is no server and no account: this app runs entirely in your browser, and your characters are stored only on this device (in the browser's local storage). Nothing is uploaded, tracked or shared unless you copy a share link or paste a character into an AI chat yourself. Because of that, clearing your browser data, using a private window, or switching browser/device means the characters don't come with you — use ⬇ Export (JSON file) now and then to keep a backup, and ⬆ Import to restore it. A small reminder appears if you haven't exported in a week.",
+    showEnglishLabel:"Show English next to Hebrew labels", showEnglishHint:"When the sheet is in Hebrew, adds the English term in small text after each label and name.",
     showGuidesLabel:"Show reference guides", showGuidesHint:"Shows/hides the \"On Your Turn\", \"If You're Attacked\" and \"How the numbers work\" panels.",
     themeLabel:"Theme", themeLeather:"Leather (default)", themeParchment:"Parchment (Light)", themeContrast:"High Contrast",
     slowDeviceLabel:"Slow device mode", slowDeviceHint:"Skips the animated 3D dice throw and just shows the rolled number — helps on older/slower devices.",
@@ -1038,6 +1040,7 @@ const T = {
     backupExportNow:"ייצוא עכשיו", backupLater:"הזכירו לי בעוד שבוע",
     helpSecPrivacy:"המידע שלכם וגיבויים",
     helpSecPrivacyBody:"אין שרת ואין חשבון: האפליקציה פועלת כולה בדפדפן, והדמויות נשמרות רק במכשיר הזה (באחסון המקומי של הדפדפן). שום דבר לא מועלה, לא נעקב ולא משותף אלא אם תעתיקו בעצמכם קישור שיתוף או תדביקו דמות בצ'אט עם AI. לכן ניקוי נתוני הדפדפן, חלון פרטי או מעבר לדפדפן/מכשיר אחר אומרים שהדמויות לא יבואו איתכם — השתמשו מדי פעם ב-⬇ ייצוא (קובץ JSON) לגיבוי, וב-⬆ ייבוא לשחזור. תזכורת קטנה תופיע אם לא ייצאתם במשך שבוע.",
+    showEnglishLabel:"הצג אנגלית לצד התוויות", showEnglishHint:"כשהדף בעברית, מוסיף את המונח באנגלית בכתב קטן אחרי כל תווית ושם.",
     showGuidesLabel:"הצג מדריכי עזר", showGuidesHint:"מציג/מסתיר את הפאנלים \"בתור שלך\", \"אם תוקפים אותך\" ו\"איך המספרים עובדים\".",
     themeLabel:"ערכת נושא", themeLeather:"עור (ברירת מחדל)", themeParchment:"קלף (בהיר)", themeContrast:"ניגודיות גבוהה",
     slowDeviceLabel:"מצב מכשיר איטי", slowDeviceHint:"מדלג על הטלת קוביות התלת-ממד המונפשת ומציג רק את המספר שהתקבל — עוזר במכשירים ישנים/איטיים.",
@@ -1257,6 +1260,56 @@ function setShowGuides(v){
   showGuides = !!v;
   (async ()=>{ try{ await storageSet("dnd-show-guides", showGuides ? "1" : "0"); }catch(e){} })();
   render();
+}
+// Global UI preference: when the main language is Hebrew, show the English
+// term as a small muted subtitle after each label (see annotateEnglish()).
+let showEnglish = false;
+function setShowEnglish(v){
+  showEnglish = !!v;
+  (async ()=>{ try{ await storageSet("dnd-show-english", showEnglish ? "1" : "0"); }catch(e){} })();
+  render();
+}
+let _heToEn = null;
+function buildHeToEn(){
+  const m = new Map();
+  const add = (he,en)=>{
+    if(!he || !en || he===en) return;
+    he = String(he).trim(); en = String(en).trim();
+    if(he.length>40 || !/[\u0590-\u05FF]/.test(he)) return;
+    if(!m.has(he)) m.set(he,en); // ambiguous Hebrew word: first meaning wins (e.g. כוח = Strength, not Force)
+  };
+  Object.keys(T.he).forEach(k=>{ if(typeof T.he[k]==="string" && typeof T.en[k]==="string") add(T.he[k], T.en[k]); });
+  SKILLS.forEach(r=>add(r[3], r[2]));
+  [CLASS_LIST_HE, RACE_LIST_HE, ARMOR_PROF_LIST_HE, LANGUAGE_LIST_HE, WEAPON_PROF_CATEGORIES_HE].forEach(o=>{
+    Object.keys(o).forEach(k=>add(o[k], /^[A-Za-z-]+$/.test(k) ? k : null));
+  });
+  try{ [RACES, CLASSES, BACKGROUNDS].forEach(c=>Object.values(c).forEach(v=>{ if(v && v.label) add(v.label.he, v.label.en); })); }catch(e){}
+  return m;
+}
+// Post-render pass: for any text node whose whole text is a known Hebrew
+// label, append <span class="en-sub">English</span>. Done on the DOM (not in
+// the translation table) so attributes/options/inputs are never affected.
+function annotateEnglish(){
+  if(!showEnglish || lang!=='he') return;
+  const app = document.getElementById("app"); if(!app) return;
+  if(!_heToEn) _heToEn = buildHeToEn();
+  const w = document.createTreeWalker(app, NodeFilter.SHOW_TEXT);
+  const hits = [];
+  for(let n; (n = w.nextNode());){
+    const par = n.parentElement;
+    if(!par || par.closest("option,select,textarea,script,style,th,.en-sub")) continue;
+    // Ignore emoji/punctuation around the label ("💪 כוח", "כוח:")
+    const en = _heToEn.get(n.nodeValue.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ""));
+    if(en) hits.push([n,en]);
+  }
+  hits.forEach(([n,en])=>{
+    const sp = document.createElement("span");
+    sp.className = "en-sub"; sp.dir = "ltr"; // Sentence case ("Hit dice"), except the six ability abbreviations (STR, DEX...)
+    const txt = /^(STR|DEX|CON|INT|WIS|CHA)$/.test(en) ? en : en.charAt(0).toUpperCase() + en.slice(1).toLowerCase();
+    sp.textContent = "["+txt+"]";
+    n.parentNode.insertBefore(sp, n.nextSibling);
+    n.parentNode.insertBefore(document.createTextNode(" "), sp);
+  });
 }
 // "3d" = animated physics throw, "slow" = instant number (no animation, for
 // slow devices), "hardcore" = the app never rolls at all — see Hardcore Mode
@@ -5377,6 +5430,7 @@ function render(){
       if(modalBoxAfter) modalBoxAfter.scrollTop = savedModalScrollTop;
     }
     window.scrollTo(0, savedPageScrollY);
+    annotateEnglish();
   };
 
   if(!state){
@@ -5389,6 +5443,7 @@ function render(){
       <div class="lang-corner no-print">
         <button class="btn ${lang==='en'?'primary':''}" onclick="switchLang('en')">EN</button>
         <button class="btn ${lang==='he'?'primary':''}" onclick="switchLang('he')">עב</button>
+        ${lang==='he' ? `<button class="btn ${showEnglish?'primary':''}" title="${t.showEnglishLabel}" onclick="setShowEnglish(!showEnglish)">עב+EN</button>` : ""}
       </div>
     </div>
     ${noCharactersHTML(t)}
@@ -5424,6 +5479,7 @@ function render(){
     <div class="lang-corner no-print">
       <button class="btn ${lang==='en'?'primary':''}" onclick="switchLang('en')">EN</button>
       <button class="btn ${lang==='he'?'primary':''}" onclick="switchLang('he')">עב</button>
+      ${lang==='he' ? `<button class="btn ${showEnglish?'primary':''}" title="${t.showEnglishLabel}" onclick="setShowEnglish(!showEnglish)">עב+EN</button>` : ""}
     </div>
   </div>
   <div class="controls no-print">
@@ -5544,6 +5600,10 @@ function render(){
         <div class="field">
           <label class="atk-prof-chip"><input type="checkbox" ${state.hasSpells?"checked":""} onchange="set('hasSpells', this.checked)">${t.hasSpellsLabel}</label>
           <div class="formula-note">${t.hasSpellsHint}</div>
+        </div>
+        <div class="field">
+          <label class="atk-prof-chip"><input type="checkbox" ${showEnglish?"checked":""} onchange="setShowEnglish(this.checked)">${t.showEnglishLabel}</label>
+          <div class="formula-note">${t.showEnglishHint}</div>
         </div>
         <div class="field">
           <label class="atk-prof-chip"><input type="checkbox" ${showGuides?"checked":""} onchange="setShowGuides(this.checked)">${t.showGuidesLabel}</label>
@@ -6298,6 +6358,10 @@ window.addEventListener('resize', trimDiceHistories);
     try{
       const themeRes = await storageGet("dnd-theme");
       if(themeRes && THEME_LIST.includes(themeRes.value)) theme = themeRes.value;
+    }catch(e){}
+    try{
+      const engRes = await storageGet("dnd-show-english");
+      if(engRes && (engRes.value==="0" || engRes.value==="1")) showEnglish = engRes.value==="1";
     }catch(e){}
     try{
       const guidesRes = await storageGet("dnd-show-guides");
