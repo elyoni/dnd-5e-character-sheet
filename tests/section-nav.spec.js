@@ -29,7 +29,15 @@ test.describe('Section navigator', () => {
     // close button hides the rail
     await page.mouse.wheel(0, -200);
     await page.click('#section-nav .nav-close');
-    await expect(page.locator('#section-nav')).toBeHidden();
+    await expect(page.locator('#section-nav')).not.toHaveClass(/show/);
+    // ...but it comes back on the next scroll once the first one has settled
+    await page.mouse.move(10, 300);
+    await page.waitForTimeout(1200);
+    await page.mouse.wheel(0, 300);
+    await expect(page.locator('#section-nav')).toHaveClass(/show/);
+    // and it still hides itself when you stop scrolling and move away
+    await page.waitForTimeout(1200);
+    await expect(page.locator('#section-nav')).not.toHaveClass(/show/);
   });
 
   test('spell levels join the rail only when the spell list is taller than the screen', async ({ page }) => {

@@ -147,7 +147,7 @@ select.res-recharge-select{background-image:none;padding:0 10px;min-width:128px;
 /* Section navigator rail (fixed, inline-end edge) */
 #section-nav{position:fixed;top:10px;inset-inline-end:6px;transform:translate(120%,0);z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding:6px 4px;border-radius:14px;background:rgba(0,0,0,0.35);backdrop-filter:blur(3px);touch-action:none;user-select:none;max-height:calc((100vh - 20px) / var(--ui-zoom,1));overflow-y:auto;scrollbar-width:none;opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s;}
 [dir=rtl] #section-nav{transform:translate(-120%,0);}
-#section-nav.show,#section-nav:hover{opacity:1;pointer-events:auto;transform:translate(0,0);}
+#section-nav.show{opacity:1;pointer-events:auto;transform:translate(0,0);}
 #section-nav:empty{display:none;}
 #section-nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;flex-direction:row-reverse;padding:3px 4px;border-radius:10px;font-size:12px;line-height:1.1;color:var(--ink-faint);white-space:nowrap;}
 [dir=rtl] #section-nav button{flex-direction:row;}
@@ -159,7 +159,6 @@ select.res-recharge-select{background-image:none;padding:0 10px;min-width:128px;
 #section-nav button.nav-close:hover{color:var(--gold-bright);opacity:1;}
 #section-nav button.sub{margin-inline-end:10px;}
 #section-nav button.sub .dot{width:5px;height:5px;}
-#section-nav.dismissed{display:none;}
 @media(max-width:700px){#section-nav button .lbl{max-width:100px;}}
 @media print{#section-nav{display:none;}}
 .panel.folded{padding-bottom:16px;}
@@ -6566,7 +6565,7 @@ const NAV_KEYS = { identity:'identityConfigTitle', abilities:'abilities', combat
 let navSections = [], navActive = 0;
 function updateSectionNav(){
   let el = document.getElementById('section-nav');
-  if(!el){ el = document.createElement('div'); el.id = 'section-nav'; el.className = 'no-print'; document.body.appendChild(el); initSectionNavDrag(el); }
+  if(!el){ el = document.createElement('div'); el.id = 'section-nav'; el.className = 'no-print'; document.body.appendChild(el); initSectionNavDrag(el); initSectionNavHold(el); }
   const t = T[lang];
   navSections = [];
   document.querySelectorAll('#app .panel > h2.ref-toggle').forEach(h=>{
@@ -6602,7 +6601,13 @@ function refreshSectionNav(){
     b.style.opacity = [1,.9,.8,.7,.6][Math.min(d,4)];
   });
 }
-function closeSectionNav(){ const el = document.getElementById('section-nav'); if(el) el.classList.add('dismissed'); }
+// ✕ hides the rail right now; it stays away until the current scroll burst ends and returns on the next scroll.
+function closeSectionNav(){
+  const el = document.getElementById('section-nav'); if(!el) return;
+  navHold = false; navSnoozed = true;
+  el.classList.remove('show');
+  scheduleNavHide();
+}
 function goToSection(i, instant){
   const s = navSections[i]; if(!s) return;
   window.scrollTo({ top: Math.max(0, s.el.getBoundingClientRect().top + window.scrollY - 12), behavior: instant ? 'auto' : 'smooth' });
@@ -6620,13 +6625,28 @@ function initSectionNavDrag(el){
   const end = e=>{ if(dragging && moved) el.addEventListener('click', ev=>ev.stopPropagation(), { capture:true, once:true }); dragging = false; };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
 }
-let navHideTimer = null;
+let navHideTimer = null, navHold = false, navSnoozed = false;
+function scheduleNavHide(){
+  clearTimeout(navHideTimer);
+  navHideTimer = setTimeout(()=>{
+    navSnoozed = false;
+    if(navHold) return;               // mouse over it / finger down: leave and pointerup re-schedule
+    const el = document.getElementById('section-nav'); if(el) el.classList.remove('show');
+  }, 700);
+}
 function showSectionNav(){
   const el = document.getElementById('section-nav'); if(!el) return;
-  if(window.scrollY < 250){ clearTimeout(navHideTimer); el.classList.remove('show'); return; }  // only after scrolling a bit
-  el.classList.add('show');
-  clearTimeout(navHideTimer);
-  navHideTimer = setTimeout(()=>{ if(!el.matches(':hover')) el.classList.remove('show'); }, 700);
+  if(window.scrollY < 250){ clearTimeout(navHideTimer); navSnoozed = false; el.classList.remove('show'); return; }  // only after scrolling a bit
+  if(!navSnoozed) el.classList.add('show');
+  scheduleNavHide();
+}
+function initSectionNavHold(el){
+  // Mouse hover keeps it open; touch never "hovers", so only a finger press holds it.
+  el.addEventListener('pointerenter', e=>{ if(e.pointerType==='mouse'){ navHold = true; clearTimeout(navHideTimer); } });
+  el.addEventListener('pointerleave', e=>{ navHold = false; scheduleNavHide(); });
+  el.addEventListener('pointerdown', ()=>{ navHold = true; clearTimeout(navHideTimer); });
+  const release = e=>{ if(e.pointerType!=='mouse'){ navHold = false; } scheduleNavHide(); };
+  el.addEventListener('pointerup', release); el.addEventListener('pointercancel', release);
 }
 window.addEventListener('scroll', ()=>{ refreshSectionNav(); showSectionNav(); }, { passive:true });
 window.addEventListener('resize', ()=>{ updateSectionNav(); });
