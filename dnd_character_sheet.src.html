@@ -145,7 +145,7 @@ select.res-recharge-select{background-image:none;padding:0 10px;min-width:128px;
 }
 
 /* Section navigator rail (fixed, inline-end edge) */
-#section-nav{position:fixed;top:10px;inset-inline-end:6px;transform:translate(120%,0);z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding:6px 4px;border-radius:14px;background:rgba(0,0,0,0.35);backdrop-filter:blur(3px);touch-action:none;user-select:none;max-height:calc(100vh - 20px);overflow-y:auto;scrollbar-width:none;opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s;}
+#section-nav{position:fixed;top:10px;inset-inline-end:6px;transform:translate(120%,0);z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding:6px 4px;border-radius:14px;background:rgba(0,0,0,0.35);backdrop-filter:blur(3px);touch-action:none;user-select:none;max-height:calc((100vh - 20px) / var(--ui-zoom,1));overflow-y:auto;scrollbar-width:none;opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s;}
 [dir=rtl] #section-nav{transform:translate(-120%,0);}
 #section-nav.show,#section-nav:hover{opacity:1;pointer-events:auto;transform:translate(0,0);}
 #section-nav:empty{display:none;}
@@ -427,7 +427,7 @@ td input, td select{padding:6px 7px;font-size:15px;}
 
 /* ---------- print settings modal ---------- */
 .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px;}
-.modal-box{background:var(--panel-2);border:1px solid var(--gold);border-radius:8px;padding:22px 24px;max-width:420px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 10px 40px rgba(0,0,0,0.6);}
+.modal-box{background:var(--panel-2);border:1px solid var(--gold);border-radius:8px;padding:22px 24px;max-width:420px;width:100%;max-height:calc(90vh / var(--ui-zoom,1));overflow-y:auto;box-shadow:0 10px 40px rgba(0,0,0,0.6);}
 .modal-box h3{margin:0 0 14px;color:var(--gold-bright);font-family:'Cinzel',serif;font-size:16px;letter-spacing:1px;}
 .modal-row{margin-bottom:14px;}
 .modal-row label{display:block;font-size:13px;color:var(--ink-dim);margin-bottom:6px;}
@@ -734,7 +734,7 @@ input.item-name-input, .item-notes-input{font-size:13.5px;line-height:1.4;}
   .id-fields{grid-template-columns:1fr 1fr;}
   .dice-row{justify-content:center;}
   .die-btn{width:48px;height:52px;}
-  .modal-box{max-width:92vw;padding:16px 18px;}
+  .modal-box{max-width:calc(92vw / var(--ui-zoom,1));padding:16px 18px;}
   .char-select-group{width:100%;}
   .char-select-group select{flex:1 1 auto;min-width:0;}
   .lang-row{justify-content:center;}
@@ -873,7 +873,7 @@ const T = {
     coinInfoTitle:"Coin conversion", coinName:{cp:"Copper piece",sp:"Silver piece",ep:"Electrum piece",gp:"Gold piece",pp:"Platinum piece"}, coinInfoWorth:"is worth", coinInfoBtn:"How coins convert", coinInfoIntro:"Every coin is worth a fixed amount of the others. Gold (GP) is the standard unit; 50 coins weigh about 1 lb.", coinInfoTotal:"Your total", coinInfoTotalNote:"in gold pieces, counting every coin you carry",
     searchPlaceholder:"🔍 Search the sheet (skills, spells, feats, items...)", searchClear:"Clear search", searchNone:"Nothing matches your search.",
     showEnglishLabel:"Show English next to Hebrew labels", showEnglishHint:"When the sheet is in Hebrew, adds the English term in small text after each label and name.",
-    showGuidesLabel:"Show reference guides", showGuidesHint:"Shows/hides the \"On Your Turn\", \"If You're Attacked\" and \"How the numbers work\" panels.",
+    uiScaleLabel:"Display size", uiScaleHint:"Makes the whole sheet bigger or smaller on this device only (like browser zoom) — handy on a tablet.", showGuidesLabel:"Show reference guides", showGuidesHint:"Shows/hides the \"On Your Turn\", \"If You're Attacked\" and \"How the numbers work\" panels.",
     themeLabel:"Theme", themeLeather:"Leather (default)", themeParchment:"Parchment (Light)", themeContrast:"High Contrast",
     slowDeviceLabel:"Slow device mode", slowDeviceHint:"Skips the animated 3D dice throw and just shows the rolled number — helps on older/slower devices.",
     diceModeLabel:"Dice Mode", diceMode3d:"3D Dice", diceModeSlow:"Slow Device (numbers only)", diceModeHardcore:"Hardcore (roll your own)",
@@ -1100,7 +1100,7 @@ const T = {
     coinInfoTitle:"המרת מטבעות", coinName:{cp:"מטבע נחושת",sp:"מטבע כסף",ep:"מטבע אלקטרום",gp:"מטבע זהב",pp:"מטבע פלטינה"}, coinInfoWorth:"שווה", coinInfoBtn:"איך מטבעות מומרים", coinInfoIntro:"לכל מטבע יש ערך קבוע ביחס לאחרים. זהב (GP) הוא יחידת הבסיס; 50 מטבעות שוקלים בערך חצי קילו.", coinInfoTotal:"הסך שלך", coinInfoTotalNote:"במטבעות זהב, כולל כל המטבעות שאתה נושא",
     searchPlaceholder:"🔍 חיפוש בדף (כישורים, לחשים, כישרונות, ציוד...)", searchClear:"נקה חיפוש", searchNone:"אין תוצאות לחיפוש.",
     showEnglishLabel:"הצג אנגלית לצד התוויות", showEnglishHint:"כשהדף בעברית, מוסיף את המונח באנגלית בכתב קטן אחרי כל תווית ושם.",
-    showGuidesLabel:"הצג מדריכי עזר", showGuidesHint:"מציג/מסתיר את הפאנלים \"בתור שלך\", \"אם תוקפים אותך\" ו\"איך המספרים עובדים\".",
+    uiScaleLabel:"גודל תצוגה", uiScaleHint:"מגדיל או מקטין את כל הדף במכשיר הזה בלבד (כמו זום בדפדפן) — שימושי בטאבלט.", showGuidesLabel:"הצג מדריכי עזר", showGuidesHint:"מציג/מסתיר את הפאנלים \"בתור שלך\", \"אם תוקפים אותך\" ו\"איך המספרים עובדים\".",
     themeLabel:"ערכת נושא", themeLeather:"עור (ברירת מחדל)", themeParchment:"קלף (בהיר)", themeContrast:"ניגודיות גבוהה",
     slowDeviceLabel:"מצב מכשיר איטי", slowDeviceHint:"מדלג על הטלת קוביות התלת-ממד המונפשת ומציג רק את המספר שהתקבל — עוזר במכשירים ישנים/איטיים.",
     diceModeLabel:"מצב קוביות", diceMode3d:"קוביות תלת-ממד", diceModeSlow:"מכשיר איטי (מספרים בלבד)", diceModeHardcore:"הארדקור (הטל בעצמך)",
@@ -1314,6 +1314,26 @@ function setTheme(v){
 }
 // Global UI preference (not per-character): show the "On Your Turn",
 // "If You're Attacked" and "How the numbers work" reference panels.
+// Per-device display size (CSS zoom on #app, like browser zoom). Unset => 130% on
+// touch tablets, 100% elsewhere; an explicit choice is saved and always wins.
+const UI_SCALES = [100,115,130,150,170,200];
+let uiScale = 100;
+function defaultUiScale(){
+  try{ if(matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) >= 600) return 130; }catch(e){}
+  return 100;
+}
+function applyUiScale(){
+  const z = String(uiScale/100);
+  document.documentElement.style.setProperty('--ui-zoom', z);
+  const app = document.getElementById('app'); if(app) app.style.zoom = z;
+  const nav = document.getElementById('section-nav'); if(nav) nav.style.zoom = z;
+}
+function setUiScale(v){
+  uiScale = UI_SCALES.includes(+v) ? +v : 100;
+  (async ()=>{ try{ await storageSet("dnd-ui-scale", String(uiScale)); }catch(e){} })();
+  applyUiScale();
+  refreshSectionNav();
+}
 let showGuides = true;
 function setShowGuides(v){
   showGuides = !!v;
@@ -3106,6 +3126,12 @@ function helpModalHTML(t){
   <div class="modal-backdrop no-print" onclick="if(event.target===this) closeHelpModal()">
     <div class="modal-box" style="max-width:640px">
       <h3>${t.helpModalTitle}</h3>
+      <div class="modal-row">
+        <label>${t.uiScaleLabel}
+          <select onchange="setUiScale(this.value)">${UI_SCALES.map(v=>`<option value="${v}" ${v===uiScale?"selected":""}>${v}%</option>`).join("")}</select>
+        </label>
+        <div class="formula-note">${t.uiScaleHint}</div>
+      </div>
       <div class="modal-row">
         <label class="atk-prof-chip"><input type="checkbox" ${showGuides?"checked":""} onchange="setShowGuides(this.checked)">${t.showGuidesLabel}</label>
         <div class="formula-note">${t.showGuidesHint}</div>
@@ -5632,6 +5658,7 @@ function render(){
     document.documentElement.dir = lang==='he' ? 'rtl' : 'ltr';
     restoreScroll();
     updateSectionNav();
+    applyUiScale();
     return;
   }
 
@@ -6517,6 +6544,7 @@ function render(){
   trimDiceHistories();
   restoreScroll();
   updateSectionNav();
+  applyUiScale();
 }
 function trimDiceHistories(){
   document.querySelectorAll('.dice-history.compact').forEach(el=>{
@@ -6620,6 +6648,9 @@ window.addEventListener('resize', ()=>{ updateSectionNav(); });
       if(engRes && (engRes.value==="0" || engRes.value==="1")) showEnglish = engRes.value==="1";
     }catch(e){}
     try{
+      uiScale = defaultUiScale();
+      const scaleRes = await storageGet("dnd-ui-scale");
+      if(scaleRes && UI_SCALES.includes(+scaleRes.value)) uiScale = +scaleRes.value;
       const guidesRes = await storageGet("dnd-show-guides");
       if(guidesRes && (guidesRes.value==="0" || guidesRes.value==="1")) showGuides = guidesRes.value==="1";
     }catch(e){}
