@@ -38,6 +38,7 @@ test.describe('import modal', () => {
   test('Import opens a modal with a file-upload option and a paste-a-link option', async ({ page }) => {
     await dismissOnboarding(page);
 
+    await page.click('#mainMenuBtn');
     await page.click('button:has-text("Import")');
     await expect(page.locator('.modal-box h3:has-text("Import Character")')).toBeVisible();
     await expect(page.locator('button:has-text("Upload JSON file")')).toBeVisible();
@@ -50,6 +51,8 @@ test.describe('import modal', () => {
     await page.waitForTimeout(500);
     const link = await page.evaluate(() => buildShareURL());
 
+    await page.click('#mainMenuBtn');
+
     await page.click('button:has-text("Import")');
     await page.fill('#importLinkInput', link);
     await page.getByRole('button', { name: 'Load', exact: true }).click();
@@ -61,6 +64,8 @@ test.describe('import modal', () => {
 
   test('pasting garbage text shows an inline error instead of crashing', async ({ page }) => {
     await dismissOnboarding(page);
+
+    await page.click('#mainMenuBtn');
 
     await page.click('button:has-text("Import")');
     await page.fill('#importLinkInput', 'not a real link');

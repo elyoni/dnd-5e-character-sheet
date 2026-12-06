@@ -23,7 +23,8 @@ async function dismissOnboarding(page, { demo = false } = {}) {
 // Clicks the trash-bin icon in the character selector, then confirms in the
 // "Remove this?" popup that guards it (same pattern as attacks/spells/feats/etc).
 async function deleteActiveCharacter(page) {
-  await page.click('.char-select-group button[title="Delete"]');
+  await page.click('#mainMenuBtn');
+  await page.click('.main-menu-list button.danger');
   await page.locator('.modal-box h3:has-text("Remove this?")').waitFor({ state: 'visible' });
   await page.locator('.modal-backdrop button:has-text("Delete")').click();
 }

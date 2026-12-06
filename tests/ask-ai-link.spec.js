@@ -6,6 +6,8 @@ test.describe('Ask AI — copy as link', () => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await dismissOnboarding(page);
 
+    await page.click('#mainMenuBtn');
+
     await page.click('button:has-text("🤖 Ask AI")');
     await expect(page.locator('.modal-box')).toBeVisible();
 

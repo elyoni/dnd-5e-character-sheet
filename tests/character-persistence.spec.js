@@ -50,13 +50,13 @@ test.describe('multi-character persistence', () => {
   test('the delete button is never disabled, even with a single character left', async ({ page }) => {
     await dismissOnboarding(page);
     expect(await page.evaluate(() => charIndex.length)).toBe(1);
-    await expect(page.locator('.char-select-group button[title="Delete"]')).toBeEnabled();
+    await page.click('#mainMenuBtn'); await expect(page.locator('.main-menu-list button.danger')).toBeEnabled();
   });
 
   test('deleting a character always asks for confirmation first', async ({ page }) => {
     await dismissOnboarding(page);
 
-    await page.click('.char-select-group button[title="Delete"]');
+    await page.click('#mainMenuBtn'); await page.click('.main-menu-list button.danger');
     await expect(page.locator('.modal-box h3')).toHaveText('Remove this?');
     // still there — confirming was never clicked
     expect(await page.evaluate(() => charIndex.length)).toBe(1);

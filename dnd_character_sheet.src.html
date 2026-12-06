@@ -534,6 +534,12 @@ td input, td select{padding:6px 7px;font-size:15px;}
 .lang-row{display:flex;justify-content:flex-end;gap:6px;margin-bottom:8px;}
 .lang-corner{display:flex;gap:6px;align-self:flex-start;}
 .char-select-group{display:flex;gap:6px;align-items:center;}
+.main-menu{position:relative;}
+.main-menu-list{position:absolute;top:calc(100% + 4px);inset-inline-start:0;z-index:200;min-width:190px;display:flex;flex-direction:column;padding:4px;background:var(--panel-2);border:1px solid var(--leather-line);border-radius:var(--radius);box-shadow:0 6px 18px rgba(0,0,0,.5);}
+.main-menu-list > button, .main-menu-list > a{background:none;border:0;color:var(--ink);text-align:start;text-decoration:none;font:inherit;font-size:14px;padding:9px 12px;cursor:pointer;border-radius:var(--radius);white-space:nowrap;}
+.main-menu-list > button:hover, .main-menu-list > a:hover{background:rgba(255,255,255,.08);}
+.main-menu-list > .danger{color:#e07a6a;}
+.main-menu-list hr{border:0;border-top:1px solid var(--leather-line);margin:4px 0;width:100%;}
 .icon-btn{padding:7px 10px;line-height:1;}
 .credit-footer a{color:inherit;}
 .backup-banner{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--gold);border-radius:8px;background:var(--panel-2, transparent);font-size:13px;color:var(--ink-dim);}
@@ -851,7 +857,7 @@ const T = {
     title:"Character Scroll", sub:"an editable, self-explaining sheet",
     newChar:"New Character", del:"Delete", edit:"Edit", done:"Done", saved:"saved", saving:"saving…", sessionOnly:"not saved (session only)",
     confirmRemoveTitle:"Remove this?", confirmRemoveMsg:"This can't be undone.",
-    hideAll:"Hide All", showAll:"Show All",
+    hideAll:"Hide All", showAll:"Show All", menuBtn:"Menu",
     identity:"Identity", identityConfigTitle:"Identity / Configuration", name:"Name", cls:"Class", subclass:"Subclass", level:"Level", race:"Race", subrace:"Subrace", bg:"Background", size:"Size",
     sizeTiny:"Tiny", sizeSmall:"Small", sizeMedium:"Medium", sizeLarge:"Large", sizeHuge:"Huge", sizeGargantuan:"Gargantuan",
     selectPlaceholder:"— select —", customOption:"Custom…", backToList:"← back to list", noneOption:"None",
@@ -1078,7 +1084,7 @@ const T = {
     title:"מגילת הדמות", sub:"גיליון עריך עם הסברים מובנים",
     newChar:"דמות חדשה", del:"מחק", edit:"עריכה", done:"סיום", saved:"נשמר", saving:"שומר…", sessionOnly:"לא נשמר (הפעלה זו בלבד)",
     confirmRemoveTitle:"למחוק?", confirmRemoveMsg:"לא ניתן לבטל פעולה זו.",
-    hideAll:"הסתר הכל", showAll:"הצג הכל",
+    hideAll:"הסתר הכל", showAll:"הצג הכל", menuBtn:"תפריט",
     identity:"זהות", identityConfigTitle:"זהות / הגדרות", name:"שם", cls:"מחלקה", subclass:"תת-מחלקה", level:"רמה", race:"גזע", subrace:"תת-גזע", bg:"רקע", size:"גודל",
     sizeTiny:"זעיר", sizeSmall:"קטן", sizeMedium:"בינוני", sizeLarge:"גדול", sizeHuge:"ענק", sizeGargantuan:"עצום",
     selectPlaceholder:"— בחר —", customOption:"מותאם אישית…", backToList:"← חזרה לרשימה", noneOption:"ללא",
@@ -3102,6 +3108,12 @@ function whatsNewModalHTML(t){
   </div>`;
 }
 let helpModalOpen = false;
+let mainMenuOpen = false;
+function toggleMainMenu(e){ if(e) e.stopPropagation(); mainMenuOpen = !mainMenuOpen; render(); }
+function closeMainMenu(){ if(mainMenuOpen){ mainMenuOpen = false; render(); } }
+function menuDo(fn){ mainMenuOpen = false; fn(); }
+document.addEventListener("click", e=>{ if(mainMenuOpen && !e.target.closest(".main-menu")) closeMainMenu(); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && mainMenuOpen) closeMainMenu(); });
 function openHelpModal(){ helpModalOpen = true; render(); }
 function closeHelpModal(){ helpModalOpen = false; render(); }
 function helpModalHTML(t){
@@ -5697,16 +5709,23 @@ function render(){
           <option value="__create__">➕ ${t.createCharOption}</option>
           ${state.linkedTo ? `<option value="__unlink__">🔗 ${t.unlinkOption}</option>` : (charIndex.some(c=>c.linkedTo===state.id) ? "" : `<option value="__link__">🔗 ${t.linkCharOption}</option>`)}
         </select>
-        <button class="btn danger icon-btn" onclick="confirmRemove(deleteCharacter)" title="${t.del}">🗑️</button>
       </div>
-      <button class="btn" onclick="setAllFolded(true)">${t.hideAll}</button>
-      <button class="btn" onclick="setAllFolded(false)">${t.showAll}</button>
-      <button class="btn primary" onclick="doPrint()">${t.printBtn}</button>
-      <button class="btn" onclick="openExportModal()">${t.exportBtn}</button>
-      <button class="btn" onclick="openImportModal()">${t.importBtn}</button>
-      <button class="btn" onclick="openAIModal()">${t.aiBtn}</button>
-      <a class="btn" href="field-guide.html" target="_blank" title="${t.fieldGuideLinkTitle}">${t.fieldGuideBtn}</a>
-      <button class="btn" onclick="openHelpModal()">${t.helpBtn}</button>
+      <div class="main-menu">
+        <button class="btn icon-btn ${mainMenuOpen?'primary':''}" id="mainMenuBtn" onclick="toggleMainMenu(event)" title="${t.menuBtn}" aria-label="${t.menuBtn}" aria-haspopup="true" aria-expanded="${mainMenuOpen}">☰</button>
+        ${mainMenuOpen ? `<div class="main-menu-list" role="menu">
+          <button role="menuitem" onclick="menuDo(doPrint)">${t.printBtn}</button>
+          <button role="menuitem" onclick="menuDo(openExportModal)">${t.exportBtn}</button>
+          <button role="menuitem" onclick="menuDo(openImportModal)">${t.importBtn}</button>
+          <button role="menuitem" onclick="menuDo(openAIModal)">${t.aiBtn}</button>
+          <a role="menuitem" href="field-guide.html" target="_blank" title="${t.fieldGuideLinkTitle}" onclick="closeMainMenu()">${t.fieldGuideBtn}</a>
+          <hr>
+          <button role="menuitem" onclick="menuDo(()=>setAllFolded(true))">${t.hideAll}</button>
+          <button role="menuitem" onclick="menuDo(()=>setAllFolded(false))">${t.showAll}</button>
+          <hr>
+          <button role="menuitem" onclick="menuDo(openHelpModal)">${t.helpBtn}</button>
+          <button role="menuitem" class="danger" onclick="menuDo(()=>confirmRemove(deleteCharacter))">🗑️ ${t.del}</button>
+        </div>` : ""}
+      </div>
       <span class="save-status" id="saveStatus">✓ ${t.saved}</span>
     </div>
   <div class="search-empty" id="searchNone" style="display:none">${t.searchNone}</div>

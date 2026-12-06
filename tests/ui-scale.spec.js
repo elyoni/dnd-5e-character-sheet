@@ -6,6 +6,7 @@ test.describe('Display size', () => {
     await dismissOnboarding(page);
     expect(await page.evaluate(() => uiScale)).toBe(100);
     const w0 = await page.evaluate(() => document.querySelector('#app .panel').getBoundingClientRect().height);
+    await page.click('#mainMenuBtn');
     await page.click('button:has-text("Help")');
     await page.locator('.modal-box select').first().selectOption('150');
     expect(await page.evaluate(() => document.getElementById('app').style.zoom)).toBe('1.5');
@@ -29,6 +30,7 @@ test.describe('Display size', () => {
     await page.setViewportSize({ width: 800, height: 1000 });
     await dismissOnboarding(page);
     await page.evaluate(() => setUiScale(200));
+    await page.click('#mainMenuBtn');
     await page.click('button:has-text("Help")');
     const r = await page.evaluate(() => { const b = document.querySelector('.modal-box').getBoundingClientRect(); return { top: b.top, bottom: b.bottom, h: innerHeight }; });
     expect(r.top).toBeGreaterThanOrEqual(-1);

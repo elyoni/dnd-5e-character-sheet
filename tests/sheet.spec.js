@@ -41,6 +41,8 @@ test.describe('character sheet editing', () => {
     await page.evaluate(() => set('name', 'Export Test'));
     await page.waitForTimeout(500);
 
+    await page.click('#mainMenuBtn');
+
     await page.click('button:has-text("Export")');
     const downloadPromise = page.waitForEvent('download');
     await page.click('button:has-text("Download JSON file")');

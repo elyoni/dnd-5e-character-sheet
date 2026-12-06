@@ -40,6 +40,7 @@ test.describe('backup reminder', () => {
 
   test('Help explains that data stays on the device', async ({ page }) => {
     await dismissOnboarding(page);
+    await page.click('#mainMenuBtn');
     await page.locator('button:has-text("Help")').click();
     await expect(page.locator('.modal-box')).toContainText('no server and no account');
   });
@@ -53,6 +54,7 @@ test.describe('feedback link', () => {
     await expect(page.locator(`a[href="${ISSUES}"]`)).toBeVisible();
     await page.locator('button:has-text("Load Demo Character")').click();
     await expect(page.locator(`.credit-footer a[href="${ISSUES}"]`)).toHaveCount(1);
+    await page.click('#mainMenuBtn');
     await page.locator('button:has-text("Help")').click();
     await expect(page.locator(`.modal-box a[href="${ISSUES}"]`)).toBeVisible();
   });
