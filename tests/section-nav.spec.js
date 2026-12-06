@@ -5,7 +5,10 @@ test.describe('Section navigator', () => {
   test('rail lists sections, highlights the current one and jumps on click', async ({ page }) => {
     await dismissOnboarding(page);
     await expect(page.locator('#section-nav')).not.toHaveClass(/show/);
-    await page.mouse.wheel(0, 300);
+    await page.mouse.wheel(0, 100);
+    await page.waitForTimeout(300);
+    await expect(page.locator('#section-nav')).not.toHaveClass(/show/);
+    await page.mouse.wheel(0, 600);
     await expect(page.locator('#section-nav')).toHaveClass(/show/);
     const btns = page.locator('#section-nav button[data-i]');
     expect(await btns.count()).toBeGreaterThan(8);
@@ -27,5 +30,20 @@ test.describe('Section navigator', () => {
     await page.mouse.wheel(0, -200);
     await page.click('#section-nav .nav-close');
     await expect(page.locator('#section-nav')).toBeHidden();
+  });
+
+  test('spell levels join the rail only when the spell list is taller than the screen', async ({ page }) => {
+    await dismissOnboarding(page);
+    await page.evaluate(() => { state.hasSpells = true; render(); });
+    expect(await page.locator('#section-nav button.sub').count()).toBe(0);
+    await page.evaluate(() => {
+      state.hasSpells = true;
+      state.spells = [];
+      for (let i = 0; i < 40; i++) state.spells.push({ ...AI_ADDITION_SCHEMAS.spells.defaults, name: 'Spell ' + i, level: i % 4, folded: false });
+      render();
+    });
+    const subs = page.locator('#section-nav button.sub');
+    expect(await subs.count()).toBe(4);
+    await expect(subs.first()).toHaveText(/Cantrips/i);
   });
 });

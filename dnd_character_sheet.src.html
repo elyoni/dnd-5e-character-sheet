@@ -145,9 +145,9 @@ select.res-recharge-select{background-image:none;padding:0 10px;min-width:128px;
 }
 
 /* Section navigator rail (fixed, inline-end edge) */
-#section-nav{position:fixed;top:50%;inset-inline-end:6px;transform:translate(120%,-50%);z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding:6px 4px;border-radius:14px;background:rgba(0,0,0,0.35);backdrop-filter:blur(3px);touch-action:none;user-select:none;max-height:90vh;opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s;}
-[dir=rtl] #section-nav{transform:translate(-120%,-50%);}
-#section-nav.show,#section-nav:hover{opacity:1;pointer-events:auto;transform:translate(0,-50%);}
+#section-nav{position:fixed;top:10px;inset-inline-end:6px;transform:translate(120%,0);z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding:6px 4px;border-radius:14px;background:rgba(0,0,0,0.35);backdrop-filter:blur(3px);touch-action:none;user-select:none;max-height:calc(100vh - 20px);overflow-y:auto;scrollbar-width:none;opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s;}
+[dir=rtl] #section-nav{transform:translate(-120%,0);}
+#section-nav.show,#section-nav:hover{opacity:1;pointer-events:auto;transform:translate(0,0);}
 #section-nav:empty{display:none;}
 #section-nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;flex-direction:row-reverse;padding:3px 4px;border-radius:10px;font-size:12px;line-height:1.1;color:var(--ink-faint);white-space:nowrap;}
 [dir=rtl] #section-nav button{flex-direction:row;}
@@ -157,6 +157,8 @@ select.res-recharge-select{background-image:none;padding:0 10px;min-width:128px;
 #section-nav button.active .dot{background:var(--gold-bright);opacity:1;box-shadow:0 0 6px var(--gold-bright);}
 #section-nav button.nav-close{align-self:flex-end;font-size:14px;padding:0 6px 2px;color:var(--ink);opacity:.8;}
 #section-nav button.nav-close:hover{color:var(--gold-bright);opacity:1;}
+#section-nav button.sub{margin-inline-end:10px;}
+#section-nav button.sub .dot{width:5px;height:5px;}
 #section-nav.dismissed{display:none;}
 @media(max-width:700px){#section-nav button .lbl{max-width:100px;}}
 @media print{#section-nav{display:none;}}
@@ -6067,7 +6069,7 @@ function render(){
         if(indices.length>0) groups.push({lvl, indices});
       }
       return groups.map(g=>`
-        <div class="spell-level-group">
+        <div class="spell-level-group" data-lvl="${g.lvl}">
           <div class="spell-level-header">
             <span>${g.lvl===0?t.cantrips:`${t.slotLevel} ${g.lvl}`} <span class="count">(${g.indices.length})</span>
               <button class="btn no-print" style="padding:1px 7px;font-size:11px;margin-left:6px" onclick="openSpellModal(${g.lvl})">+</button>
@@ -6541,9 +6543,19 @@ function updateSectionNav(){
   navSections = [];
   document.querySelectorAll('#app .panel > h2.ref-toggle').forEach(h=>{
     const m = (h.getAttribute('onclick')||'').match(/togglePanelFold\('(\w+)'\)/);
-    if(m && NAV_KEYS[m[1]] && t[NAV_KEYS[m[1]]]) navSections.push({ el:h.parentElement, label:t[NAV_KEYS[m[1]]] });
+    if(m && NAV_KEYS[m[1]] && t[NAV_KEYS[m[1]]]){
+      const panel = h.parentElement;
+      navSections.push({ el:panel, label:t[NAV_KEYS[m[1]]] });
+      // A spell list taller than the screen gets its spell levels as sub-entries
+      if(m[1]==='spells' && panel.offsetHeight > window.innerHeight){
+        panel.querySelectorAll('.spell-level-group[data-lvl]').forEach(g=>{
+          const lvl = +g.dataset.lvl;
+          navSections.push({ el:g, sub:true, label: lvl===0 ? t.cantrips : `${t.slotLevel} ${lvl}` });
+        });
+      }
+    }
   });
-  el.innerHTML = `<button type="button" class="nav-close" title="${esc2(t.close||'×')}" onclick="closeSectionNav()">✕</button>` + navSections.map((s,i)=>`<button type="button" data-i="${i}" title="${esc2(s.label)}" onclick="goToSection(${i})"><span class="dot"></span><span class="lbl">${esc2(s.label)}</span></button>`).join("");
+  el.innerHTML = `<button type="button" class="nav-close" title="${esc2(t.close||'×')}" onclick="closeSectionNav()">✕</button>` + navSections.map((s,i)=>`<button type="button" data-i="${i}" class="${s.sub?'sub':''}" title="${esc2(s.label)}" onclick="goToSection(${i})"><span class="dot"></span><span class="lbl">${esc2(s.label)}</span></button>`).join("");
   navActive = -1;
   refreshSectionNav();
 }
@@ -6558,7 +6570,7 @@ function refreshSectionNav(){
   el.querySelectorAll('button[data-i]').forEach((b,i)=>{
     const d = Math.abs(i-a);
     b.classList.toggle('active', d===0);
-    b.style.fontSize = [17,14,12.5,11.5,10.5][Math.min(d,4)] + 'px';
+    b.style.fontSize = Math.min([17,14,12.5,11.5,10.5][Math.min(d,4)], navSections[i].sub && d ? 11 : 99) + 'px';
     b.style.opacity = [1,.9,.8,.7,.6][Math.min(d,4)];
   });
 }
@@ -6583,12 +6595,13 @@ function initSectionNavDrag(el){
 let navHideTimer = null;
 function showSectionNav(){
   const el = document.getElementById('section-nav'); if(!el) return;
+  if(window.scrollY < 250){ clearTimeout(navHideTimer); el.classList.remove('show'); return; }  // only after scrolling a bit
   el.classList.add('show');
   clearTimeout(navHideTimer);
   navHideTimer = setTimeout(()=>{ if(!el.matches(':hover')) el.classList.remove('show'); }, 700);
 }
 window.addEventListener('scroll', ()=>{ refreshSectionNav(); showSectionNav(); }, { passive:true });
-window.addEventListener('resize', refreshSectionNav);
+window.addEventListener('resize', ()=>{ updateSectionNav(); });
 
 
 (async function init(){
