@@ -155,8 +155,9 @@ select.res-recharge-select{background-image:none;padding:0 10px;min-width:128px;
 #section-nav button .lbl{max-width:150px;overflow:hidden;text-overflow:ellipsis;}
 #section-nav button.active{color:var(--gold-bright);font-weight:bold;}
 #section-nav button.active .dot{background:var(--gold-bright);opacity:1;box-shadow:0 0 6px var(--gold-bright);}
-#section-nav button.nav-close{align-self:flex-end;font-size:14px;padding:0 6px 2px;color:var(--ink);opacity:.8;}
-#section-nav button.nav-close:hover{color:var(--gold-bright);opacity:1;}
+#section-nav button.nav-fold{align-self:flex-end;font-size:14px;padding:0 6px 2px;color:var(--ink);opacity:.8;}
+#section-nav.folded button[data-i]:not(.active){display:none;}
+#section-nav button.nav-fold:hover{color:var(--gold-bright);opacity:1;}
 #section-nav button.sub{margin-inline-end:10px;}
 #section-nav button.sub .dot{width:5px;height:5px;}
 @media(max-width:700px){#section-nav button .lbl{max-width:100px;}}
@@ -858,7 +859,7 @@ const T = {
     newChar:"New Character", del:"Delete", edit:"Edit", done:"Done", saved:"saved", saving:"saving…", sessionOnly:"not saved (session only)",
     confirmRemoveTitle:"Remove this?", confirmRemoveMsg:"This can't be undone.",
     hideAll:"Hide All", showAll:"Show All", menuBtn:"Menu",
-    identity:"Identity", identityConfigTitle:"Identity / Configuration", name:"Name", cls:"Class", subclass:"Subclass", level:"Level", race:"Race", subrace:"Subrace", bg:"Background", size:"Size",
+    navFold:"Fold the section list", navUnfold:"Show all sections", identity:"Identity", identityConfigTitle:"Identity / Configuration", name:"Name", cls:"Class", subclass:"Subclass", level:"Level", race:"Race", subrace:"Subrace", bg:"Background", size:"Size",
     sizeTiny:"Tiny", sizeSmall:"Small", sizeMedium:"Medium", sizeLarge:"Large", sizeHuge:"Huge", sizeGargantuan:"Gargantuan",
     selectPlaceholder:"— select —", customOption:"Custom…", backToList:"← back to list", noneOption:"None",
     clsAutoNote:"Picking a Class from the list fills in its two fixed Saving Throw proficiencies, a couple of thematically common skills as a starting suggestion (adjust to your actual picks), and class resources (Rage, Second Wind, etc.). It only adds — switching classes won't remove saves/skills you already set.",
@@ -1085,7 +1086,7 @@ const T = {
     newChar:"דמות חדשה", del:"מחק", edit:"עריכה", done:"סיום", saved:"נשמר", saving:"שומר…", sessionOnly:"לא נשמר (הפעלה זו בלבד)",
     confirmRemoveTitle:"למחוק?", confirmRemoveMsg:"לא ניתן לבטל פעולה זו.",
     hideAll:"הסתר הכל", showAll:"הצג הכל", menuBtn:"תפריט",
-    identity:"זהות", identityConfigTitle:"זהות / הגדרות", name:"שם", cls:"מחלקה", subclass:"תת-מחלקה", level:"רמה", race:"גזע", subrace:"תת-גזע", bg:"רקע", size:"גודל",
+    navFold:"כווץ את רשימת הפרקים", navUnfold:"הצג את כל הפרקים", identity:"זהות", identityConfigTitle:"זהות / הגדרות", name:"שם", cls:"מחלקה", subclass:"תת-מחלקה", level:"רמה", race:"גזע", subrace:"תת-גזע", bg:"רקע", size:"גודל",
     sizeTiny:"זעיר", sizeSmall:"קטן", sizeMedium:"בינוני", sizeLarge:"גדול", sizeHuge:"ענק", sizeGargantuan:"עצום",
     selectPlaceholder:"— בחר —", customOption:"מותאם אישית…", backToList:"← חזרה לרשימה", noneOption:"ללא",
     clsAutoNote:"בחירת מחלקה מהרשימה ממלאת את שתי מיומנויות ההצלה הקבועות שלה, כמה כישורים נפוצים כהצעת התחלה (התאם לבחירות האמיתיות שלך), ומשאבי מחלקה (Rage, Second Wind וכו'). זה רק מוסיף — החלפת מחלקה לא תסיר הצלות/כישורים שכבר סימנת.",
@@ -6601,8 +6602,9 @@ function updateSectionNav(){
       }
     }
   });
-  el.innerHTML = `<button type="button" class="nav-close" title="${esc2(t.close||'×')}" onclick="closeSectionNav()">✕</button>` + navSections.map((s,i)=>`<button type="button" data-i="${i}" class="${s.sub?'sub':''}" title="${esc2(s.label)}" onclick="goToSection(${i})"><span class="dot"></span><span class="lbl">${esc2(s.label)}</span></button>`).join("");
+  el.innerHTML = `<button type="button" class="nav-fold" title="${esc2(navFolded ? t.navUnfold : t.navFold)}" onclick="toggleSectionNavFold()">${navFolded ? '▾' : '▴'}</button>` + navSections.map((s,i)=>`<button type="button" data-i="${i}" class="${s.sub?'sub':''}" title="${esc2(s.label)}" onclick="goToSection(${i})"><span class="dot"></span><span class="lbl">${esc2(s.label)}</span></button>`).join("");
   navActive = -1;
+  el.classList.toggle('folded', navFolded);
   refreshSectionNav();
 }
 function refreshSectionNav(){
@@ -6620,12 +6622,12 @@ function refreshSectionNav(){
     b.style.opacity = [1,.9,.8,.7,.6][Math.min(d,4)];
   });
 }
-// ✕ hides the rail right now; it stays away until the current scroll burst ends and returns on the next scroll.
-function closeSectionNav(){
-  const el = document.getElementById('section-nav'); if(!el) return;
-  navHold = false; navSnoozed = true;
-  el.classList.remove('show');
-  scheduleNavHide();
+// ▴/▾ folds the rail down to just the active section (and back); the choice is remembered.
+let navFolded = false;
+function toggleSectionNavFold(){
+  navFolded = !navFolded;
+  (async ()=>{ try{ await storageSet("dnd-nav-folded", navFolded ? "1" : "0"); }catch(e){} })();
+  updateSectionNav();
 }
 function goToSection(i, instant){
   const s = navSections[i]; if(!s) return;
@@ -6690,6 +6692,8 @@ window.addEventListener('resize', ()=>{ updateSectionNav(); });
       uiScale = defaultUiScale();
       const scaleRes = await storageGet("dnd-ui-scale");
       if(scaleRes && UI_SCALES.includes(+scaleRes.value)) uiScale = +scaleRes.value;
+      const foldRes = await storageGet("dnd-nav-folded");
+      if(foldRes) navFolded = foldRes.value==="1";
       const guidesRes = await storageGet("dnd-show-guides");
       if(guidesRes && (guidesRes.value==="0" || guidesRes.value==="1")) showGuides = guidesRes.value==="1";
     }catch(e){}

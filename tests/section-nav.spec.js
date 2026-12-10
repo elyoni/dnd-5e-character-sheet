@@ -26,18 +26,13 @@ test.describe('Section navigator', () => {
     const sizes = await page.$$eval('#section-nav button[data-i]', bs => bs.map(b => parseFloat(b.style.fontSize)));
     expect(sizes[sizes.length - 1]).toBe(Math.max(...sizes));
     expect(sizes[0]).toBeLessThan(sizes[sizes.length - 1]);
-    // close button hides the rail
+    // fold button collapses the rail to the active section only, and it persists
     await page.mouse.wheel(0, -200);
-    await page.click('#section-nav .nav-close');
-    await expect(page.locator('#section-nav')).not.toHaveClass(/show/);
-    // ...but it comes back on the next scroll once the first one has settled
-    await page.mouse.move(10, 300);
-    await page.waitForTimeout(1200);
-    await page.mouse.wheel(0, 300);
-    await expect(page.locator('#section-nav')).toHaveClass(/show/);
-    // and it still hides itself when you stop scrolling and move away
-    await page.waitForTimeout(1200);
-    await expect(page.locator('#section-nav')).not.toHaveClass(/show/);
+    await page.click('#section-nav .nav-fold');
+    await expect(page.locator('#section-nav')).toHaveClass(/folded/);
+    expect(await page.locator('#section-nav button[data-i]:visible').count()).toBe(1);
+    await page.click('#section-nav .nav-fold');
+    await expect(page.locator('#section-nav')).not.toHaveClass(/folded/);
   });
 
   test('spell levels join the rail only when the spell list is taller than the screen', async ({ page }) => {
