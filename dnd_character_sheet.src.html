@@ -476,7 +476,7 @@ td input, td select{padding:6px 7px;font-size:15px;}
   border-radius:50%;border:1.5px solid var(--gold);background:transparent;cursor:pointer;
 }
 .ctv-chip input:checked{background:var(--gold-bright);box-shadow:inset 0 0 0 2px var(--panel-2);}
-.spell-notes-input{width:100%;margin-top:6px;font-size:13.5px;min-height:32px;resize:vertical;}
+.spell-notes-input{width:100%;margin-top:6px;font-size:13.5px;min-height:32px;resize:vertical;overflow-y:auto;max-height:50vh;}
 .spell-dmg-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;padding-top:6px;border-top:1px dashed var(--leather-line);}
 .spell-meta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;}
 .spell-meta-item{display:flex;flex-direction:column;align-items:flex-start;gap:3px;font-size:12px;}
@@ -569,7 +569,7 @@ input.attack-dmg-input{min-width:5ch;text-align:center;}
 .attack-dmg-row{display:flex;gap:5px;align-items:center;justify-content:center;}
 select.attack-dmgtype-select{width:auto;flex:0 0 auto;min-width:110px;font-size:15px;padding:4px 22px 4px 8px;}
 .attack-dmgtype-hint{font-size:10.5px;color:var(--ink-faint);text-align:center;}
-.attack-notes-input{width:100%;margin-bottom:8px;min-height:32px;resize:vertical;}
+.attack-notes-input{width:100%;margin-bottom:8px;min-height:32px;resize:vertical;overflow-y:auto;max-height:50vh;}
 .attack-tohit-group{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;}
 .attack-cube-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;}
 .atk-die-btn{cursor:pointer;}
@@ -583,7 +583,7 @@ select.attack-dmgtype-select{width:auto;flex:0 0 auto;min-width:110px;font-size:
 .feat-notes-display{white-space:pre-wrap;color:var(--ink-dim);min-height:1.4em;}
 .feat-notes-display.dim{color:var(--ink-faint);font-style:italic;}
 input.item-name-input, .item-notes-input{font-size:13.5px;line-height:1.4;}
-.item-notes-input{width:100%;resize:vertical;overflow:hidden;}
+.item-notes-input{width:100%;resize:vertical;overflow-y:auto;max-height:50vh;}
 .item-static{display:block;padding:8px 10px;font-size:13.5px;line-height:1.4;color:var(--ink);}
 .item-static-notes{white-space:pre-wrap;overflow-wrap:anywhere;}
 .info-btn{width:26px;height:26px;border-radius:50%;border:1px solid var(--gold);background:transparent;color:var(--gold);font-family:'Cinzel',serif;font-style:italic;font-weight:700;font-size:14px;line-height:1;cursor:pointer;padding:0;opacity:.55;}
